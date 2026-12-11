@@ -63,6 +63,23 @@
   .verdict.fail { background:var(--rose-bg); color:var(--rose-ink); box-shadow:inset 0 0 0 2px var(--rose); }
   .verdict.part { background:var(--amber-bg); color:var(--amber-ink); box-shadow:inset 0 0 0 2px var(--amber); }
   .verdict.obs { background:var(--violet-bg); color:var(--violet-ink); box-shadow:inset 0 0 0 2px var(--violet); }
+  .steps { display:flex; flex-wrap:wrap; gap:.35rem; list-style:none; margin:.55rem 0 0; padding:0; font-size:.8rem; }
+  .steps li { border-radius:999px; padding:.2rem .65rem; background:#eef2ff; color:var(--ink2); font-weight:600; }
+  .steps li.done { background:var(--emerald-bg); color:var(--emerald-ink); }
+  .steps li.cur { background:linear-gradient(90deg,#4338ca,#c026d3); color:#fff; box-shadow:0 4px 12px -6px rgba(67,56,202,.7); }
+  .next { font-size:.86rem; color:var(--ink); margin:.45rem 0 0; font-weight:500; }
+  .flow li.done { opacity:.75; }
+  .flow li.cur { background:#fff; color:#312e81; font-weight:600; }
+  .flow li.cur b { box-shadow:0 0 0 3px rgba(255,255,255,.6); }
+  .search { background:#fff; border-radius:16px; padding:1.1rem 1.2rem; margin-top:1.1rem; border-left:8px solid var(--fuchsia); box-shadow:0 10px 26px -20px rgba(30,27,75,.5); }
+  .search-title { font-weight:700; margin:0 0 .5rem; color:var(--indigo); }
+  .search ul { list-style:none; margin:0; padding:0; }
+  .search li { padding:.3rem 0; color:var(--ink2); }
+  .search li.done { color:var(--emerald-ink); }
+  .search li.done::before { content:"✓ "; font-weight:700; }
+  .search li.run { color:var(--ink); font-weight:600; }
+  .search li.run::before { content:"… "; }
+  .search-note { font-size:.8rem; color:var(--ink2); margin:.6rem 0 0; }
   .count { font-size:.85rem; font-weight:600; color:var(--ink2); white-space:nowrap; }
   .count b { color:var(--indigo); }
   @media (max-width:600px) { .count { width:100%; } }
@@ -254,6 +271,7 @@ function initState(q) {
   }));
 }
 DATA.forEach(initState);
+setTimeout(() => { document.querySelectorAll(".flow li").forEach((li, idx) => li.classList.toggle("cur", idx === 0)); }, 0);
 
 function cycle(v) { return v === null ? true : v === true ? false : null; }
 function tri(v) { return v === true ? "да" : v === false ? "нет" : "?"; }
@@ -322,9 +340,18 @@ function candHTML(q, c, i) {
     '</article>';
 }
 
+const STEP_LABELS = ["Замечание", "Поиск", "Проверки", "Вывод"];
+
+function setHeroStep(step) {
+  document.querySelectorAll(".flow li").forEach((li, idx) => {
+    li.classList.toggle("cur", idx + 1 === step);
+    li.classList.toggle("done", idx + 1 < step);
+  });
+}
+
 function render() {
   const q = CUR && getQ(CUR);
-  if (!q) return;
+  if (!q) { setHeroStep(1); return; }
   const v = verdictFor(q);
   const vis = visibleIdx(q);
   const hidden = q.candidates.length - vis.length;
@@ -334,29 +361,69 @@ function render() {
     : 'Первый этап: актуальные редакции' + (hidden ? (vis.some(i => q.candidates[i].label === 'yes') ? '. Актуальный пункт найден, неактуальные скрыты.' : '. Актуального пункта нет, неактуальные скрыты.') : '.');
   const st = STATE[q.id] || [];
   const total = vis.length * 4;
-  const doneChecks = vis.reduce((n, i) => n + checkedCount(st[i] || {topic:null,edition:null,text:null,action:null}), 0);
+  let remaining = 0;
+  vis.forEach(i => { remaining += ["topic","edition","text","action"].filter(k => (st[i] || {})[k] === null).length; });
+  const doneChecks = total - remaining;
+  // Шаги 1 и 2 пройдены, как только выбран пример и найдены кандидаты. Дальше — проверки, затем вывод.
+  const step = !vis.length ? 4 : (remaining > 0 ? 3 : 4);
+  setHeroStep(step);
+  const stepper = '<ol class="steps" aria-label="Текущий шаг">' + STEP_LABELS.map((label, idx) => {
+    const n = idx + 1;
+    const cls = n === step ? "cur" : (n < step || n <= 2 ? "done" : "");
+    return '<li class="' + cls + '"' + (n === step ? ' aria-current="step"' : '') + '>' + n + '. ' + label + '</li>';
+  }).join('') + '</ol>';
+  const next = step === 3
+    ? 'Сейчас: проверки. Осталось отметить ' + remaining + ', отмечайте «?» у кандидатов ниже.'
+    : (vis.length ? 'Сейчас: вывод. Все проверки отмечены, меняйте отметки, чтобы пересчитать.' : 'Сейчас: вывод. Совпадений нет, попробуйте другие слова.');
   const sticky =
     '<div class="stick">' +
       '<p class="stick-remark">' + esc(q.question) + '</p>' +
+      stepper +
       '<div class="stick-row">' +
         '<div class="verdict ' + v.kind + '" role="status">' + esc(v.text) + '</div>' +
         '<div class="count">Отмечено: <b>' + doneChecks + '</b> из ' + total + '</div>' +
       '</div>' +
+      '<p class="next">' + esc(next) + '</p>' +
     '</div>';
   document.getElementById("result").innerHTML =
     sticky +
-    '<div class="tier' + (obsTier ? ' obs' : '') + '">' + esc(tierText) + ' Нажмите на проверку, чтобы переключить: «?», да, нет.</div>' +
+    '<div class="tier' + (obsTier ? ' obs' : '') + '">' + esc(tierText) + '</div>' +
     vis.map(i => candHTML(q, q.candidates[i], i)).join("") +
     '<details class="how"><summary>Что значат четыре проверки</summary><ol>' +
     ['topic','edition','text','action'].map(k => '<li>' + esc(CHECK_FULL[k]) + '</li>').join('') +
     '</ol></details>';
 }
 
+let SEQ = 0;
+function scrollToResult() {
+  if (window.innerWidth <= 600) document.getElementById("result").scrollIntoView({ block: "start" });
+}
 function show(id) {
+  const my = ++SEQ;
   CUR = id;
   document.getElementById("qsel").value = id === "manual" ? "" : id;
-  render();
-  if (window.innerWidth <= 600) document.getElementById("result").scrollIntoView({ block: "start" });
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (id === "manual" || reduce) { render(); scrollToResult(); return; }
+  searchAnim(id, my);
+}
+/* Примеры рассчитаны заранее: шаги подбора показаны для наглядности, а не как вычисление в реальном времени. */
+function searchAnim(id, my) {
+  const box = document.getElementById("result");
+  const lines = ["Ищем по актуальным редакциям", "Проверяем редакции по статусу", "Ранжируем кандидатов"];
+  let i = 0;
+  const draw = () => {
+    box.innerHTML = '<div class="search"><p class="search-title">Подбор пунктов</p><ul>' +
+      lines.map((l, k) => '<li class="' + (k < i ? 'done' : k === i ? 'run' : '') + '">' + esc(l) + '</li>').join('') +
+      '</ul><p class="search-note">Пример: результаты рассчитаны заранее, шаги показаны для наглядности.</p></div>';
+  };
+  draw();
+  const tick = setInterval(() => {
+    if (my !== SEQ) { clearInterval(tick); return; }
+    i++;
+    if (i < lines.length) { draw(); return; }
+    clearInterval(tick);
+    setTimeout(() => { if (my === SEQ) { render(); scrollToResult(); } }, 260);
+  }, 320);
 }
 
 async function ensureCorpus() {
