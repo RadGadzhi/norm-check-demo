@@ -18,7 +18,7 @@
   .qbtn { display:block; width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:.6rem .75rem; margin-bottom:.45rem; cursor:pointer; font:inherit; font-size:.9rem; color:var(--ink); }
   .qbtn:hover { border-color:#c7d2fe; }
   .qbtn.active { border-color:var(--accent); box-shadow:0 0 0 2px #dbeafe; }
-  .qsel { display:none; width:100%; font:inherit; font-size:1rem; padding:.7rem; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); }
+  .qsel { display:block; width:100%; font:inherit; font-size:1rem; padding:.7rem; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); }
   .notice { background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:.6rem .8rem; font-size:.82rem; color:#78350f; margin-bottom:.9rem; }
   .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.8rem 1rem; margin-bottom:.9rem; }
   .box summary { cursor:pointer; font-weight:600; color:var(--ink); }
@@ -63,8 +63,6 @@
     .wrap { grid-template-columns:1fr; gap:.8rem; margin:.8rem auto; padding:0 .8rem; }
     header { padding:.9rem .8rem; }
     header h1 { font-size:1.1rem; }
-    .desk { display:none; }
-    .qsel { display:block; }
     .checks { grid-template-columns:1fr 1fr; }
     .chk { font-size:.8rem; }
     .notice { font-size:.8rem; }
@@ -82,8 +80,7 @@
   <aside class="side">
     <div class="notice">Метки «тема» у примеров проставлены автором демо и не проверены инженером. Шаг 4 отмечает инженер вручную.</div>
     <h2>Примеры замечаний</h2>
-    <select id="qsel" class="qsel" aria-label="Пример замечания"></select>
-    <div id="questions" class="desk"></div>
+    <select id="qsel" class="qsel" aria-label="Пример замечания"><option value="">Выбрать пример…</option></select>
   </aside>
 
   <main>
@@ -259,7 +256,6 @@ function render() {
 
 function show(id) {
   CUR = id;
-  document.querySelectorAll(".qbtn").forEach(b => b.classList.toggle("active", b.dataset.id === id));
   document.getElementById("qsel").value = id;
   render();
   if (window.innerWidth <= 800) document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -320,15 +316,8 @@ document.getElementById("result").addEventListener("click", e => {
 
 document.getElementById("go").addEventListener("click", runManual);
 
-const box = document.getElementById("questions");
 const sel = document.getElementById("qsel");
 DATA.forEach(q => {
-  const b = document.createElement("button");
-  b.className = "qbtn";
-  b.dataset.id = q.id;
-  b.textContent = q.question;
-  b.onclick = () => show(q.id);
-  box.appendChild(b);
   const o = document.createElement("option");
   o.value = q.id;
   o.textContent = q.question;
