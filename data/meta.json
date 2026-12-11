@@ -1,0 +1,8 @@
+{
+ "count": 6551,
+ "dim": 1024,
+ "dtype": "float16",
+ "model": "bge-m3",
+ "normalized": null,
+ "source_signature": "e8451b96776f79690cadda825e0c1f5a40e81dc1e83b827c306ecb4cad6660de"
+}
