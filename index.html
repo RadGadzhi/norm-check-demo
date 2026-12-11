@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проверка пункта норматива по замечанию — демо</title>
+<title>Проверка пунктов нормативов по замечаниям — демо</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
     --emerald:#059669; --emerald-bg:#d1fae5; --emerald-ink:#065f46;
     --rose:#e11d48; --rose-bg:#ffe4e6; --rose-ink:#9f1239;
     --violet:#7c3aed; --violet-bg:#ede9fe; --violet-ink:#5b21b6;
-    --sky:#0284c7; --ink:#1e1b4b; --ink2:#475569; --paper:#f7f5ff; --card:#ffffff; --rule:#e2e0f5;
+    --ink:#1e1b4b; --ink2:#475569; --paper:#f7f5ff; --card:#ffffff; --rule:#e2e0f5;
     --serif:"Literata", Georgia, "Times New Roman", serif;
     --sans:"Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
@@ -21,21 +21,25 @@
   html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
   body { margin:0; background:var(--paper); color:var(--ink); font:400 16px/1.5 var(--sans); }
   :focus-visible { outline:3px solid var(--fuchsia); outline-offset:2px; }
+  button { font-family:inherit; }
 
-  .hero { background:linear-gradient(120deg,#312e81 0%,#4338ca 45%,#c026d3 100%); color:#fff; padding:2rem 1.25rem 2.4rem; }
+  .hero { background:linear-gradient(120deg,#312e81 0%,#4338ca 45%,#c026d3 100%); color:#fff; padding:1.9rem 1.25rem 2.1rem; }
   .hero-in { max-width:860px; margin:0 auto; }
   .hero h1 { font:600 1.75rem/1.2 var(--serif); margin:0; letter-spacing:-.01em; }
   .hero p { margin:.6rem 0 0; color:#e0e7ff; max-width:62ch; font-size:.98rem; }
-  .flow { list-style:none; margin:1.2rem 0 0; padding:0; display:flex; flex-wrap:wrap; gap:.5rem; }
-  .flow li { display:flex; align-items:center; gap:.45rem; background:rgba(255,255,255,.14); border-radius:999px; padding:.3rem .8rem .3rem .3rem; font-size:.88rem; }
-  .flow b { width:1.6rem; height:1.6rem; border-radius:50%; display:grid; place-items:center; font-weight:700; color:#312e81; font-size:.85rem; }
-  .flow li:nth-child(1) b { background:#fde68a; }
-  .flow li:nth-child(2) b { background:#a5f3fc; }
-  .flow li:nth-child(3) b { background:#f5d0fe; }
-  .flow li:nth-child(4) b { background:#bbf7d0; }
+  @media (max-width:600px) { .hero { padding:1.4rem .85rem 1.6rem; } .hero h1 { font-size:1.4rem; } }
+
+  .status { position:sticky; top:0; z-index:30; background:rgba(247,245,255,.96); backdrop-filter:blur(6px); border-bottom:1px solid var(--rule); box-shadow:0 8px 20px -18px rgba(30,27,75,.6); }
+  .status-in { max-width:860px; margin:0 auto; padding:.6rem 1.25rem .65rem; }
+  @media (max-width:600px) { .status-in { padding:.5rem .85rem .55rem; } }
+  .steps { display:flex; flex-wrap:wrap; gap:.35rem; list-style:none; margin:0; padding:0; font-size:.8rem; }
+  .steps li { border-radius:999px; padding:.2rem .65rem; background:#eef2ff; color:var(--ink2); font-weight:600; }
+  .steps li.done { background:var(--emerald-bg); color:var(--emerald-ink); }
+  .steps li.cur { background:linear-gradient(90deg,#4338ca,#c026d3); color:#fff; box-shadow:0 4px 12px -6px rgba(67,56,202,.7); }
+  .next { font-size:.86rem; color:var(--ink); margin:.45rem 0 0; font-weight:500; }
 
   .wrap { max-width:860px; margin:0 auto; padding:1.25rem 1.25rem 3rem; }
-  @media (max-width:600px) { .wrap { padding:.9rem .85rem 2.5rem; } .hero { padding:1.5rem .85rem 1.8rem; } .hero h1 { font-size:1.4rem; } }
+  @media (max-width:600px) { .wrap { padding:.9rem .85rem 2.5rem; } }
 
   .picker { display:grid; grid-template-columns:1fr auto; gap:.6rem; align-items:end; background:var(--card); border-radius:16px; padding:1rem; box-shadow:0 1px 0 var(--rule), 0 8px 24px -16px rgba(67,56,202,.35); }
   .picker label { display:block; font-size:.84rem; font-weight:600; color:var(--indigo); margin-bottom:.35rem; }
@@ -53,8 +57,7 @@
   .own[hidden] { display:none; }
   .hint { font-size:.84rem; color:var(--ink2); margin:.5rem 0 0; }
 
-  /* sticky summary: stays on screen while scrolling the candidates */
-  .stick { position:sticky; top:0; z-index:10; margin:1.1rem -1.25rem 0; padding:.85rem 1.25rem; background:rgba(247,245,255,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--rule); }
+  .stick { position:sticky; top:var(--status-h, 0px); z-index:10; margin:1.1rem -1.25rem 0; padding:.85rem 1.25rem; background:rgba(247,245,255,.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--rule); }
   @media (max-width:600px) { .stick { margin:.9rem -.85rem 0; padding:.7rem .85rem; } }
   .stick-remark { font:italic 600 1rem/1.35 var(--serif); margin:0; color:var(--ink); }
   .stick-row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem; margin-top:.5rem; }
@@ -63,23 +66,6 @@
   .verdict.fail { background:var(--rose-bg); color:var(--rose-ink); box-shadow:inset 0 0 0 2px var(--rose); }
   .verdict.part { background:var(--amber-bg); color:var(--amber-ink); box-shadow:inset 0 0 0 2px var(--amber); }
   .verdict.obs { background:var(--violet-bg); color:var(--violet-ink); box-shadow:inset 0 0 0 2px var(--violet); }
-  .steps { display:flex; flex-wrap:wrap; gap:.35rem; list-style:none; margin:.55rem 0 0; padding:0; font-size:.8rem; }
-  .steps li { border-radius:999px; padding:.2rem .65rem; background:#eef2ff; color:var(--ink2); font-weight:600; }
-  .steps li.done { background:var(--emerald-bg); color:var(--emerald-ink); }
-  .steps li.cur { background:linear-gradient(90deg,#4338ca,#c026d3); color:#fff; box-shadow:0 4px 12px -6px rgba(67,56,202,.7); }
-  .next { font-size:.86rem; color:var(--ink); margin:.45rem 0 0; font-weight:500; }
-  .flow li.done { opacity:.75; }
-  .flow li.cur { background:#fff; color:#312e81; font-weight:600; }
-  .flow li.cur b { box-shadow:0 0 0 3px rgba(255,255,255,.6); }
-  .search { background:#fff; border-radius:16px; padding:1.1rem 1.2rem; margin-top:1.1rem; border-left:8px solid var(--fuchsia); box-shadow:0 10px 26px -20px rgba(30,27,75,.5); }
-  .search-title { font-weight:700; margin:0 0 .5rem; color:var(--indigo); }
-  .search ul { list-style:none; margin:0; padding:0; }
-  .search li { padding:.3rem 0; color:var(--ink2); }
-  .search li.done { color:var(--emerald-ink); }
-  .search li.done::before { content:"✓ "; font-weight:700; }
-  .search li.run { color:var(--ink); font-weight:600; }
-  .search li.run::before { content:"… "; }
-  .search-note { font-size:.8rem; color:var(--ink2); margin:.6rem 0 0; }
   .count { font-size:.85rem; font-weight:600; color:var(--ink2); white-space:nowrap; }
   .count b { color:var(--indigo); }
   @media (max-width:600px) { .count { width:100%; } }
@@ -112,14 +98,58 @@
   .chk:active { transform:scale(.98); }
   @media (max-width:600px) { .checks { gap:.35rem; } .chk { padding:.42rem .4rem; } .chk .k { font-size:.74rem; } }
 
+  .decide { margin-top:1.1rem; background:#fff; border-radius:16px; padding:.95rem 1rem; border:2px solid #c7d2fe; }
+  .decide-title { font-weight:700; color:var(--indigo); margin:0 0 .55rem; }
+  .dbtns { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .dbtn { font:600 .9rem var(--sans); border-radius:10px; padding:.55rem .85rem; border:2px solid; cursor:pointer; background:#fff; }
+  .dbtn.ok { background:var(--emerald); border-color:var(--emerald); color:#fff; }
+  .dbtn.ok:disabled { background:#e5e7eb; border-color:#d1d5db; color:#6b7280; cursor:default; }
+  .dbtn.no { border-color:var(--rose); color:var(--rose-ink); }
+  .dbtn.alt { border-color:var(--violet); color:var(--violet-ink); }
+  .dbtn.plain { border-color:#94a3b8; color:var(--ink2); }
+  .decide-hint { font-size:.84rem; color:var(--ink2); margin:.55rem 0 0; }
+
+  .search { background:#fff; border-radius:16px; padding:1.1rem 1.2rem; margin-top:1.1rem; border-left:8px solid var(--fuchsia); box-shadow:0 10px 26px -20px rgba(30,27,75,.5); }
+  .search-title { font-weight:700; margin:0 0 .5rem; color:var(--indigo); }
+  .search ul { list-style:none; margin:0; padding:0; }
+  .search li { padding:.3rem 0; color:var(--ink2); }
+  .search li.done { color:var(--emerald-ink); }
+  .search li.done::before { content:"✓ "; font-weight:700; }
+  .search li.run { color:var(--ink); font-weight:600; }
+  .search li.run::before { content:"… "; }
+  .search-note { font-size:.8rem; color:var(--ink2); margin:.6rem 0 0; }
+
+  .empty { margin-top:1.4rem; background:#fff; border-radius:16px; padding:1.6rem 1.2rem; color:var(--ink2); text-align:center; border:2px dashed #c7d2fe; }
+
   details.how { margin-top:1rem; font-size:.88rem; color:var(--ink2); background:#fff; border-radius:12px; padding:.6rem .9rem; }
   details.how summary { cursor:pointer; font-weight:600; color:var(--indigo); }
   details.how ol { margin:.5rem 0 0 1.1rem; padding:0; }
   details.how li { margin:.2rem 0; }
 
-  .empty { margin-top:1.4rem; background:#fff; border-radius:16px; padding:1.6rem 1.2rem; color:var(--ink2); text-align:center; border:2px dashed #c7d2fe; }
+  .report { margin-top:2.2rem; background:#fff; border-radius:16px; padding:1rem 1.1rem 1.1rem; box-shadow:0 10px 26px -20px rgba(30,27,75,.5); }
+  .rep-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.6rem; }
+  .rep-title { font:600 1.15rem var(--serif); margin:0; }
+  .rep-sum { display:flex; flex-wrap:wrap; gap:.4rem; font-size:.82rem; margin-top:.6rem; }
+  .rep-row { display:grid; grid-template-columns:2rem 1.25fr 1.1fr 1fr auto; gap:.6rem; align-items:start; padding:.75rem 0; border-top:1px solid var(--rule); font-size:.9rem; }
+  .rep-row .n { font-weight:700; color:var(--indigo); }
+  .rep-row .rem { color:var(--ink); }
+  .rep-row .cl { color:#1f2937; }
+  .rep-row .open { font:600 .82rem var(--sans); color:var(--fuchsia); background:none; border:0; cursor:pointer; padding:.1rem 0; text-decoration:underline; text-underline-offset:2px; }
+  .st { display:inline-block; border-radius:999px; padding:.12rem .6rem; font-size:.8rem; font-weight:600; }
+  .st.ok { background:var(--emerald-bg); color:var(--emerald-ink); }
+  .st.pend { background:var(--amber-bg); color:var(--amber-ink); }
+  .st.obs { background:var(--violet-bg); color:var(--violet-ink); }
+  .st.upd { background:var(--violet-bg); color:var(--violet-ink); }
+  .st.rej { background:var(--rose-bg); color:var(--rose-ink); }
+  .st.none { background:#e2e8f0; color:#334155; }
+  .rep-btns { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.8rem; }
+  .report-note { font-size:.8rem; color:var(--ink2); margin:.6rem 0 0; min-height:1.2em; }
+  @media (max-width:600px) {
+    .rep-row { grid-template-columns:1fr; gap:.25rem; }
+    .rep-row .open { justify-self:start; }
+  }
 
-  .corpus { margin-top:2.4rem; background:#fff; border-radius:16px; padding:.9rem 1.1rem; }
+  .corpus { margin-top:2rem; background:#fff; border-radius:16px; padding:.9rem 1.1rem; }
   .corpus summary { cursor:pointer; font-weight:700; color:var(--indigo); }
   .corpus h3 { font:700 .92rem var(--sans); color:var(--fuchsia); margin:1rem 0 .3rem; }
   .corpus ol { margin:0; padding-left:1.2rem; font-size:.92rem; }
@@ -133,13 +163,17 @@
 <body>
 <header class="hero">
   <div class="hero-in">
-    <h1>Проверка пункта норматива по замечанию</h1>
-    <p>Инженер получает замечание проверяющего и ищет пункт нормативов, который его закрывает. Демо показывает, как поиск сужает кандидатов и почему пункт принимается или отклоняется.</p>
-    <ol class="flow">
-      <li><b>1</b>замечание</li><li><b>2</b>поиск по корпусу</li><li><b>3</b>четыре проверки</li><li><b>4</b>вывод</li>
-    </ol>
+    <h1>Проверка пунктов нормативов по замечаниям</h1>
+    <p>Инженер получает замечания проверяющего и для каждого ищет пункт нормативов, который его закрывает. Демо показывает, как поиск сужает кандидатов, почему пункт принимается или отклоняется, и собирает итоговый отчёт по всем замечаниям.</p>
   </div>
 </header>
+
+<div class="status" id="status" role="status" aria-live="polite">
+  <div class="status-in">
+    <ol class="steps" id="steps"></ol>
+    <p class="next" id="next"></p>
+  </div>
+</div>
 
 <div class="wrap">
   <div class="picker">
@@ -157,8 +191,12 @@
     <p class="hint" id="mstat">Свободный ввод ищет только по тексту пунктов (BM25). Векторный поиск bge-m3 в демо не работает, поэтому выдача беднее, чем в рабочем месте.</p>
   </div>
 
-  <main id="result">
-    <div class="empty">Выберите пример или введите своё замечание. Для каждого найденного пункта отмечаются четыре проверки.</div>
+  <main>
+    <div id="result">
+      <div class="empty">Выберите пример или введите своё замечание. Каждое замечание попадает в отчёт внизу страницы.</div>
+    </div>
+
+    <section class="report" id="report" aria-label="Отчёт по замечаниям"></section>
   </main>
 
   <details class="corpus">
@@ -187,7 +225,7 @@
   </details>
 
   <p class="caveat">Пороги приёмки (recall@20 ≥ 95%, top-1 ≥ 85%) пока не измерены: эталонная разметка в работе. Метки «тема» у примеров предварительные, их проверяет инженер.</p>
-  <footer>Пункт засчитывается только при четырёх «да». Демо показывает логику проверки, а не юридическое заключение.</footer>
+  <footer>Пункт засчитывается только при четырёх «да». Демо показывает логику проверки, а не юридическое заключение. Отчёт хранится в этой вкладке: скопируйте или скачайте его до закрытия.</footer>
 </div>
 
 <script>
@@ -227,7 +265,7 @@ function scoreBM25(index, qTokens, k1 = 1.5, b = 0.75) {
 /*BM25-END*/
 
 
-/* Замечания в формулировке проверяющего, а не вопросы к базе. Связаны с темами примеров. */
+/* Замечания в формулировке проверяющего. Связаны с темами примеров. */
 const REMARKS = {
   q1: "Не организован производственный контроль за соблюдением требований промышленной безопасности на опасном производственном объекте.",
   q2: "Работник допущен к работе на высоте без обучения безопасным методам и приёмам выполнения таких работ.",
@@ -240,45 +278,54 @@ const REMARKS = {
 DATA.forEach(q => { if (REMARKS[q.id]) q.question = REMARKS[q.id]; });
 
 const TOPIC_LABEL = { yes: "да", partial: "частично", no: "нет" };
-const CHECKS = [
-  ["topic", "Тема"],
-  ["edition", "Редакция"],
-  ["text", "Текст"],
-  ["action", "Действие"]
-];
+const CHECKS = [["topic","Тема"],["edition","Редакция"],["text","Текст"],["action","Действие"]];
 const CHECK_FULL = {
   topic: "Документ по теме: пункт о том же предмете, что замечание.",
   edition: "Редакция действует: документ был в силе на дату проверки.",
   text: "Текст подтверждает: в пункте есть требование, а не только заголовок.",
   action: "Влечёт действие: требование порождает действие. Отмечает инженер."
 };
+const STEP_LABELS = ["Замечание", "Поиск", "Проверки", "Вывод"];
+
+/* Состояние: ITEMS — замечания сессии в порядке добавления, у каждого свой набор проверок. */
+const ITEMS = [];
 const STATE = {};
 const OPEN = new Set();
 let CUR = null;
-let MANUAL = null;
+let SEQ = 0;
+let SEARCHING = false;
+let MN = 0;
 let CORPUS = null;
 let BM = null;
 
 function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function getQ(id) { return id === "manual" ? MANUAL : DATA.find(x => x.id === id); }
+function getItem(key) { return ITEMS.find(x => x.key === key); }
 
-function initState(q) {
-  STATE[q.id] = q.candidates.map(c => ({
+function initialState(q) {
+  return q.candidates.map(c => ({
     topic: c.label === "yes" ? true : c.label === "no" ? false : null,
     edition: c.obsolete === true ? false : c.obsolete === false ? true : null,
     text: c.label === "no" ? false : null,
     action: null
   }));
 }
-DATA.forEach(initState);
-setTimeout(() => { document.querySelectorAll(".flow li").forEach((li, idx) => li.classList.toggle("cur", idx === 0)); }, 0);
+function addItem(q) {
+  let it = getItem(q.id);
+  if (!it) {
+    it = { key: q.id, q, confirmed: null, rejected: false, update: false, dropped: false };
+    ITEMS.push(it);
+    STATE[q.id] = initialState(q);
+  }
+  return it;
+}
 
 function cycle(v) { return v === null ? true : v === true ? false : null; }
 function tri(v) { return v === true ? "да" : v === false ? "нет" : "?"; }
 function cls(v) { return v === true ? "ok" : v === false ? "no" : ""; }
 function passes(s) { return s.topic === true && s.edition === true && s.text === true && s.action === true; }
 function possible(s) { return s.topic !== false && s.edition !== false && s.text !== false && s.action !== false; }
-function checkedCount(s) { return ["topic","edition","text","action"].filter(k => s[k] !== null).length; }
+function countYes(s) { return ["topic","edition","text","action"].filter(k => s[k] === true).length; }
+function countNull(s) { return ["topic","edition","text","action"].filter(k => s[k] === null).length; }
 
 function visibleIdx(q) {
   const all = q.candidates.map((_, i) => i);
@@ -288,6 +335,29 @@ function visibleIdx(q) {
   if (act.some(rel)) return act;
   if (obs.some(rel)) return obs.filter(rel);
   return act.length ? act : all;
+}
+
+/* Предложение системы: первый видимый кандидат, который не отклонён ни одним шагом. */
+function suggestIdx(q) {
+  const vis = visibleIdx(q);
+  const st = STATE[q.id];
+  const i = vis.find(i => st[i].topic !== false && st[i].edition !== false && st[i].text !== false);
+  return i === undefined ? null : i;
+}
+
+function statusOf(it) {
+  const q = it.q;
+  const sug = suggestIdx(q);
+  if (it.confirmed !== null) return { code: "ok", label: "Подтверждено", target: it.confirmed };
+  if (it.rejected) return { code: "rej", label: "Отклонено", target: sug };
+  if (it.update) return { code: "upd", label: "Нужна актуальная редакция в корпусе", target: sug };
+  if (it.dropped) return { code: "none", label: "Замечание снимается: требование не действует", target: sug };
+  if (sug === null) return { code: "none", label: "Пункта нет", target: null };
+  const vis = visibleIdx(q);
+  if (vis.every(i => q.candidates[i].obsolete === true)) {
+    return { code: "obs", label: "Найдено только в неактуальной редакции: решение не принято", target: sug };
+  }
+  return { code: "pend", label: "Предложено, не подтверждено", target: sug };
 }
 
 function verdictFor(q) {
@@ -308,14 +378,6 @@ function verdictFor(q) {
   return { kind: "fail", text: "Подходящего пункта нет: ни один кандидат не проходит все четыре проверки." };
 }
 
-function rowState(q, i) {
-  const s = STATE[q.id][i];
-  if (passes(s)) return "done";
-  if (!possible(s)) return "rej";
-  if (q.candidates[i].obsolete === true) return "obs";
-  return "";
-}
-
 function candHTML(q, c, i) {
   const s = STATE[q.id][i];
   const key = q.id + ":" + i;
@@ -325,14 +387,15 @@ function candHTML(q, c, i) {
     : c.label === "no" ? '<span class="pill none">тема: нет</span>'
     : '<span class="pill none">тема не проставлена</span>';
   const old = c.obsolete === true ? '<span class="pill old">редакция устарела</span>' : '';
+  const rowCls = passes(s) ? "done" : (!possible(s) ? "rej" : (c.obsolete === true ? "obs" : ""));
   const body = c.text
     ? '<p class="clause' + (open ? '' : ' clip') + '">' + esc(c.text) + '</p>' +
-      '<button class="more" type="button" data-act="more" data-key="' + key + '">' + (open ? 'свернуть' : 'показать полностью') + '</button>'
+      '<button class="more" type="button" data-act="more" data-key="' + esc(key) + '">' + (open ? 'свернуть' : 'показать полностью') + '</button>'
     : '';
   const checks = CHECKS.map(([k, label]) =>
-    '<button class="chk ' + cls(s[k]) + '" type="button" title="' + esc(CHECK_FULL[k]) + '" data-act="chk" data-q="' + q.id + '" data-i="' + i + '" data-k="' + k + '">' +
+    '<button class="chk ' + cls(s[k]) + '" type="button" title="' + esc(CHECK_FULL[k]) + '" data-act="chk" data-q="' + esc(q.id) + '" data-i="' + i + '" data-k="' + k + '">' +
     '<span class="k">' + label + '</span><span class="v">' + tri(s[k]) + '</span></button>').join('');
-  return '<article class="row ' + rowState(q, i) + '">' +
+  return '<article class="row ' + rowCls + '">' +
     '<div class="where">' + esc(c.doc) + ', п. ' + esc(c.clause) + '</div>' +
     '<div class="meta">' + topicPill + old + (c.bm25 !== undefined ? '<span class="pill">BM25 · место ' + c.bm25 + '</span>' : '') + '</div>' +
     body +
@@ -340,90 +403,243 @@ function candHTML(q, c, i) {
     '</article>';
 }
 
-const STEP_LABELS = ["Замечание", "Поиск", "Проверки", "Вывод"];
-
-function setHeroStep(step) {
-  document.querySelectorAll(".flow li").forEach((li, idx) => {
-    li.classList.toggle("cur", idx + 1 === step);
-    li.classList.toggle("done", idx + 1 < step);
-  });
+function decisionHTML(it) {
+  const q = it.q;
+  const sug = suggestIdx(q);
+  const target = it.confirmed !== null ? it.confirmed : sug;
+  const vis = visibleIdx(q);
+  const obsOnly = vis.length > 0 && vis.every(i => q.candidates[i].obsolete === true);
+  const canConfirm = it.confirmed === null && target !== null && passes(STATE[q.id][target]);
+  let hint;
+  if (it.confirmed !== null) hint = "Пункт подтверждён инженером. Отмена — кнопкой «Сбросить решение».";
+  else if (target === null) hint = "Подходящего пункта нет. Замечание можно отклонить или отметить как снятое.";
+  else if (!canConfirm) hint = "Подтвердить можно, когда все четыре проверки предложенного пункта отмечены «да».";
+  else hint = "Все четыре проверки «да». Можно подтвердить пункт.";
+  const anyDecision = it.confirmed !== null || it.rejected || it.update || it.dropped;
+  const alt = obsOnly
+    ? '<button class="dbtn alt" type="button" data-act="update">Нужна актуальная редакция</button>' +
+      '<button class="dbtn plain" type="button" data-act="drop">Замечание снимается</button>'
+    : '';
+  return '<section class="decide" aria-label="Решение инженера">' +
+    '<p class="decide-title">Решение инженера</p>' +
+    '<div class="dbtns">' +
+      '<button class="dbtn ok" type="button" data-act="confirm"' + (canConfirm ? '' : ' disabled') + '>Подтвердить пункт</button>' +
+      '<button class="dbtn no" type="button" data-act="reject">Отклонить</button>' +
+      alt +
+      (anyDecision ? '<button class="dbtn plain" type="button" data-act="reset">Сбросить решение</button>' : '') +
+    '</div>' +
+    '<p class="decide-hint">' + esc(hint) + '</p>' +
+  '</section>';
 }
 
-function render() {
-  const q = CUR && getQ(CUR);
-  if (!q) { setHeroStep(1); return; }
-  const v = verdictFor(q);
+function renderWorkspace() {
+  const box = document.getElementById("result");
+  const it = CUR && getItem(CUR);
+  if (!it) {
+    box.innerHTML = '<div class="empty">Выберите пример или введите своё замечание. Каждое замечание попадает в отчёт внизу страницы.</div>';
+    return;
+  }
+  const q = it.q;
+  let v = verdictFor(q);
+  const s = statusOf(it);
+  if (it.confirmed !== null) v = { kind: "pass", text: "Пункт подтверждён инженером: " + q.candidates[it.confirmed].doc + ", п. " + q.candidates[it.confirmed].clause + "." };
+  else if (it.rejected) v = { kind: "fail", text: "Замечание отклонено инженером." };
+  else if (it.update) v = { kind: "obs", text: "Решение: обновить корпус актуальной редакцией." };
+  else if (it.dropped) v = { kind: "obs", text: "Решение: замечание снимается, требование не действует." };
   const vis = visibleIdx(q);
   const hidden = q.candidates.length - vis.length;
   const obsTier = vis.length > 0 && vis.every(i => q.candidates[i].obsolete === true);
   const tierText = obsTier
-    ? 'Второй этап: актуальных пунктов нет, найдено в неактуальной редакции.'
-    : 'Первый этап: актуальные редакции' + (hidden ? (vis.some(i => q.candidates[i].label === 'yes') ? '. Актуальный пункт найден, неактуальные скрыты.' : '. Актуального пункта нет, неактуальные скрыты.') : '.');
-  const st = STATE[q.id] || [];
+    ? "Второй этап: актуальных пунктов нет, найдено в неактуальной редакции."
+    : "Первый этап: актуальные редакции" + (hidden ? (vis.some(i => q.candidates[i].label === "yes") ? ". Актуальный пункт найден, неактуальные скрыты." : ". Актуального пункта нет, неактуальные скрыты.") : ".");
   const total = vis.length * 4;
-  let remaining = 0;
-  vis.forEach(i => { remaining += ["topic","edition","text","action"].filter(k => (st[i] || {})[k] === null).length; });
-  const doneChecks = total - remaining;
-  // Шаги 1 и 2 пройдены, как только выбран пример и найдены кандидаты. Дальше — проверки, затем вывод.
-  const step = !vis.length ? 4 : (remaining > 0 ? 3 : 4);
-  setHeroStep(step);
-  const stepper = '<ol class="steps" aria-label="Текущий шаг">' + STEP_LABELS.map((label, idx) => {
-    const n = idx + 1;
-    const cls = n === step ? "cur" : (n < step || n <= 2 ? "done" : "");
-    return '<li class="' + cls + '"' + (n === step ? ' aria-current="step"' : '') + '>' + n + '. ' + label + '</li>';
-  }).join('') + '</ol>';
-  const next = step === 3
-    ? 'Сейчас: проверки. Осталось отметить ' + remaining + ', отмечайте «?» у кандидатов ниже.'
-    : (vis.length ? 'Сейчас: вывод. Все проверки отмечены, меняйте отметки, чтобы пересчитать.' : 'Сейчас: вывод. Совпадений нет, попробуйте другие слова.');
-  const sticky =
+  const doneChecks = vis.reduce((n, i) => n + (4 - countNull(STATE[q.id][i])), 0);
+  box.innerHTML =
     '<div class="stick">' +
       '<p class="stick-remark">' + esc(q.question) + '</p>' +
-      stepper +
       '<div class="stick-row">' +
         '<div class="verdict ' + v.kind + '" role="status">' + esc(v.text) + '</div>' +
         '<div class="count">Отмечено: <b>' + doneChecks + '</b> из ' + total + '</div>' +
       '</div>' +
-      '<p class="next">' + esc(next) + '</p>' +
-    '</div>';
-  document.getElementById("result").innerHTML =
-    sticky +
+    '</div>' +
     '<div class="tier' + (obsTier ? ' obs' : '') + '">' + esc(tierText) + '</div>' +
     vis.map(i => candHTML(q, q.candidates[i], i)).join("") +
+    decisionHTML(it) +
     '<details class="how"><summary>Что значат четыре проверки</summary><ol>' +
-    ['topic','edition','text','action'].map(k => '<li>' + esc(CHECK_FULL[k]) + '</li>').join('') +
-    '</ol></details>';
+    ["topic","edition","text","action"].map(k => "<li>" + esc(CHECK_FULL[k]) + "</li>").join("") +
+    "</ol></details>";
 }
 
-let SEQ = 0;
+function countsByCode() {
+  const c = { ok: 0, pend: 0, obs: 0, rej: 0, upd: 0, none: 0 };
+  ITEMS.forEach(it => { c[statusOf(it).code] += 1; });
+  return c;
+}
+
+function remainingFor(it) {
+  const vis = visibleIdx(it.q);
+  return vis.reduce((n, i) => n + countNull(STATE[it.q.id][i]), 0);
+}
+
+function renderReport() {
+  const box = document.getElementById("report");
+  if (!ITEMS.length) {
+    box.innerHTML = '<div class="rep-head"><p class="rep-title">Отчёт по замечаниям</p></div><p class="hint">Пока пусто. Добавьте замечание, и оно появится здесь.</p>';
+    return;
+  }
+  const c = countsByCode();
+  const pending = c.pend + c.obs;
+  const rows = ITEMS.map((it, i) => {
+    const s = statusOf(it);
+    const t = s.target !== null ? it.q.candidates[s.target] : null;
+    const yes = s.target !== null ? countYes(STATE[it.q.id][s.target]) : 0;
+    return '<div class="rep-row">' +
+      '<span class="n">' + (i + 1) + '</span>' +
+      '<span class="rem">' + esc(it.q.question) + '</span>' +
+      '<span class="cl">' + (t ? esc(t.doc) + ', п. ' + esc(t.clause) : '<em>пункта нет</em>') + '</span>' +
+      '<span><span class="st ' + s.code + '">' + esc(s.label) + '</span><br><span class="hint" style="margin:.2rem 0 0">«да» по проверкам: ' + yes + ' из 4</span></span>' +
+      '<button class="open" type="button" data-act="open" data-key="' + esc(it.key) + '">открыть</button>' +
+    '</div>';
+  }).join("");
+  box.innerHTML =
+    '<div class="rep-head"><p class="rep-title">Отчёт по замечаниям</p><span class="count">Всего: <b>' + ITEMS.length + '</b></span></div>' +
+    '<div class="rep-sum">' +
+      '<span class="st ok">подтверждено: ' + c.ok + '</span>' +
+      '<span class="st pend">ждут решения: ' + pending + '</span>' +
+      '<span class="st upd">нужна актуальная редакция: ' + c.upd + '</span>' +
+      '<span class="st rej">отклонено: ' + c.rej + '</span>' +
+      '<span class="st none">пункта нет или снято: ' + c.none + '</span>' +
+    '</div>' +
+    rows +
+    '<div class="rep-btns">' +
+      '<button class="btn" type="button" data-act="copy">Скопировать текстом</button>' +
+      '<button class="btn" type="button" data-act="csv">Скачать CSV</button>' +
+    '</div>' +
+    '<p class="report-note" id="report-note">Корпус: демо, 11 документов, 6551 пункт. Отчёт не сохраняется после закрытия вкладки.</p>';
+}
+
+function reportText() {
+  const lines = ITEMS.map((it, i) => {
+    const s = statusOf(it);
+    const t = s.target !== null ? it.q.candidates[s.target] : null;
+    const yes = s.target !== null ? countYes(STATE[it.q.id][s.target]) : 0;
+    return (i + 1) + ". " + it.q.question + "\n   Пункт: " + (t ? t.doc + ", п. " + t.clause : "не найден") +
+      "\n   Статус: " + s.label + "\n   Проверки «да»: " + yes + " из 4";
+  });
+  return lines.join("\n\n") + "\n\nКорпус: демо, 11 документов, 6551 пункт.";
+}
+
+function reportCSV() {
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const head = ["№","Замечание","Пункт","Редакция","Статус","Проверки да из 4"];
+  const rows = ITEMS.map((it, i) => {
+    const s = statusOf(it);
+    const t = s.target !== null ? it.q.candidates[s.target] : null;
+    const yes = s.target !== null ? countYes(STATE[it.q.id][s.target]) : 0;
+    const edition = t ? (t.obsolete === true ? "неактуальная" : "актуальная") : "";
+    return [i + 1, it.q.question, t ? t.doc + ", п. " + t.clause : "не найден", edition, s.label, yes].map(q).join(";");
+  });
+  return "﻿" + [head.map(q).join(";")].concat(rows).join("\r\n");
+}
+
+function setNote(text) {
+  const n = document.getElementById("report-note");
+  if (n) n.textContent = text;
+}
+
+function setStatus(step, nextText) {
+  const steps = document.getElementById("steps");
+  steps.innerHTML = STEP_LABELS.map((label, idx) => {
+    const n = idx + 1;
+    const cls = n === step ? "cur" : (n < step ? "done" : "");
+    return '<li class="' + cls + '"' + (n === step ? ' aria-current="step"' : '') + '>' + n + '. ' + label + '</li>';
+  }).join("");
+  document.getElementById("next").textContent = nextText;
+  measureStatus();
+}
+
+function updateStatus() {
+  const it = CUR && getItem(CUR);
+  if (!it) { setStatus(1, "Выберите пример или введите своё замечание."); return; }
+  if (SEARCHING) { setStatus(2, "Подбор пунктов для замечания."); return; }
+  const s = statusOf(it);
+  const decided = it.confirmed !== null || it.rejected || it.update || it.dropped || (s.code === "none" && suggestIdx(it.q) === null);
+  const rem = remainingFor(it);
+  const c = countsByCode();
+  const pending = c.pend + c.obs;
+  if (!decided && rem > 0) {
+    setStatus(3, "Проверки: осталось отметить " + rem + ". Подтвердить пункт можно, когда все четыре «да».");
+  } else {
+    setStatus(4, "Отчёт: подтверждено " + c.ok + ", ждут решения " + pending + (pending ? ". Добавьте следующее замечание или вернитесь к неразмеченным." : ". Все замечания решены: скачайте отчёт."));
+  }
+}
+
+function measureStatus() {
+  const h = document.getElementById("status").offsetHeight;
+  document.documentElement.style.setProperty("--status-h", h + "px");
+}
+window.addEventListener("resize", measureStatus);
+
+function refresh() {
+  renderWorkspace();
+  renderReport();
+  updateStatus();
+}
+
 function scrollToResult() {
   if (window.innerWidth <= 600) document.getElementById("result").scrollIntoView({ block: "start" });
 }
-function show(id) {
+
+function show(key, animate) {
   const my = ++SEQ;
-  CUR = id;
-  document.getElementById("qsel").value = id === "manual" ? "" : id;
+  CUR = key;
+  document.getElementById("qsel").value = "";
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (id === "manual" || reduce) { render(); scrollToResult(); return; }
-  searchAnim(id, my);
+  if (!animate || reduce) { refresh(); scrollToResult(); return; }
+  searchAnim(my);
 }
+
 /* Примеры рассчитаны заранее: шаги подбора показаны для наглядности, а не как вычисление в реальном времени. */
-function searchAnim(id, my) {
+function searchAnim(my) {
   const box = document.getElementById("result");
   const lines = ["Ищем по актуальным редакциям", "Проверяем редакции по статусу", "Ранжируем кандидатов"];
   let i = 0;
+  SEARCHING = true;
+  updateStatus();
   const draw = () => {
     box.innerHTML = '<div class="search"><p class="search-title">Подбор пунктов</p><ul>' +
-      lines.map((l, k) => '<li class="' + (k < i ? 'done' : k === i ? 'run' : '') + '">' + esc(l) + '</li>').join('') +
+      lines.map((l, k) => '<li class="' + (k < i ? "done" : k === i ? "run" : "") + '">' + esc(l) + "</li>").join("") +
       '</ul><p class="search-note">Пример: результаты рассчитаны заранее, шаги показаны для наглядности.</p></div>';
   };
   draw();
   const tick = setInterval(() => {
-    if (my !== SEQ) { clearInterval(tick); return; }
+    if (my !== SEQ) { clearInterval(tick); SEARCHING = false; return; }
     i++;
     if (i < lines.length) { draw(); return; }
     clearInterval(tick);
-    setTimeout(() => { if (my === SEQ) { render(); scrollToResult(); } }, 260);
+    setTimeout(() => {
+      if (my !== SEQ) { SEARCHING = false; return; }
+      SEARCHING = false;
+      refresh();
+      scrollToResult();
+    }, 260);
   }, 320);
+}
+
+function decide(act) {
+  const it = CUR && getItem(CUR);
+  if (!it) return;
+  const sug = suggestIdx(it.q);
+  const clear = () => { it.confirmed = null; it.rejected = false; it.update = false; it.dropped = false; };
+  if (act === "confirm") {
+    const t = it.confirmed !== null ? it.confirmed : sug;
+    if (t !== null && passes(STATE[it.q.id][t])) { clear(); it.confirmed = t; }
+  }
+  if (act === "reject") { clear(); it.rejected = true; }
+  if (act === "update") { clear(); it.update = true; }
+  if (act === "drop") { clear(); it.dropped = true; }
+  if (act === "reset") clear();
+  refresh();
 }
 
 async function ensureCorpus() {
@@ -457,32 +673,59 @@ async function runManual() {
   const active = ranked.filter(x => !isOld(x[1])).slice(0, 5);
   const old = ranked.filter(x => isOld(x[1])).slice(0, 5);
   const pick = active.length ? active : old;
+  MN += 1;
+  const key = "m" + MN;
   const cands = pick.map(([v, i], k) => {
     const r = CORPUS[i];
     return { doc: r.doc, clause: r.clause, text: r.text, label: null, obsolete: isOld(i), bm25: k + 1 };
   });
-  MANUAL = { id: "manual", question: text, candidates: cands };
-  initState(MANUAL);
-  show("manual");
+  addItem({ id: key, question: text, candidates: cands });
   document.getElementById("mstat").textContent = active.length
     ? "Найдено по актуальным редакциям: " + active.length + ". Метки не проставлены: проверку ведёт пользователь."
     : old.length
       ? "По актуальным редакциям пункта нет. Найдено только в неактуальных: " + old.length + ". Метки не проставлены."
       : "Совпадений в тексте пунктов нет.";
+  show(key, false);
+  scrollToResult();
 }
 
 document.getElementById("result").addEventListener("click", e => {
   const el = e.target.closest("[data-act]");
-  if (!el) return;
-  if (el.dataset.act === "chk") {
+  if (!el || el.disabled) return;
+  const act = el.dataset.act;
+  if (act === "chk") {
     const s = STATE[el.dataset.q][Number(el.dataset.i)];
     s[el.dataset.k] = cycle(s[el.dataset.k]);
-    render();
+    refresh();
   }
-  if (el.dataset.act === "more") {
+  if (act === "more") {
     const key = el.dataset.key;
     OPEN.has(key) ? OPEN.delete(key) : OPEN.add(key);
-    render();
+    refresh();
+  }
+  if (["confirm","reject","update","drop","reset"].includes(act)) decide(act);
+});
+
+document.getElementById("report").addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  if (el.dataset.act === "open") { show(el.dataset.key, false); scrollToResult(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  if (el.dataset.act === "copy") {
+    const text = reportText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => setNote("Отчёт скопирован.")).catch(() => setNote("Не удалось скопировать. Скачайте CSV."));
+    } else setNote("Копирование недоступно в этом браузере. Скачайте CSV.");
+  }
+  if (el.dataset.act === "csv") {
+    const blob = new Blob([reportCSV()], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "otchet-zamechaniy.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setNote("CSV скачан.");
   }
 });
 
@@ -503,7 +746,15 @@ DATA.forEach(q => {
   o.textContent = q.question;
   sel.appendChild(o);
 });
-sel.addEventListener("change", () => { if (sel.value) show(sel.value); });
+sel.addEventListener("change", () => {
+  if (!sel.value) return;
+  const q = DATA.find(x => x.id === sel.value);
+  const isNew = !getItem(q.id);
+  addItem(q);
+  show(q.id, isNew);
+});
+
+refresh();
 </script>
 </body>
 </html>
