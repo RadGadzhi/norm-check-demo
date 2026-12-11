@@ -32,6 +32,8 @@
   .verdict.pass { background:var(--ok-bg); color:var(--ok); }
   .verdict.fail { background:var(--no-bg); color:var(--no); }
   .verdict.part { background:var(--part-bg); color:var(--part); }
+  .verdict.obs { background:#eef2ff; color:#3730a3; }
+  .tier { font-size:.8rem; color:var(--muted); margin:0 0 .5rem; }
   .vnote { font-size:.8rem; color:var(--muted); margin:0 0 .9rem; }
   .legend { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.75rem 1rem; margin-bottom:.9rem; font-size:.84rem; }
   .legend ol { margin:.3rem 0 .4rem 1.1rem; padding:0; }
@@ -106,8 +108,14 @@
       <li>Извлечение текста и разбиение на пункты. Структуру предлагает LLM, код проверяет ответ: индексы из списка, без повторов, номера по возрастанию, текст пункта не переписывается.</li>
       <li>Реквизиты из титула: название, номер, дата редакции. Расхождения помечаются.</li>
       <li>Ручная проверка инженером: сверка с оригиналом, исправление пропусков и маркеров, статус актуальности.</li>
-      <li>Утверждение. Документ с неактуальной редакцией в поиск не попадает.</li>
+      <li>Утверждение: документ получает статус актуальности. Неактуальные редакции остаются в корпусе и ищутся вторым этапом.</li>
       <li>Публикация: корпус и векторы bge-m3 переключаются одной ревизией. Предыдущая ревизия сохраняется для отката.</li>
+    </ol>
+    <h4>Как идёт поиск</h4>
+    <ol>
+      <li>Сначала поиск по актуальным редакциям.</li>
+      <li>Если пункта там нет, поиск по неактуальным редакциям. Найденное здесь помечается.</li>
+      <li>Результат второго этапа означает одно из двух: корпус нужно обновить актуальной редакцией, либо требование уже не действует и замечание не является нарушением.</li>
     </ol>
     <h4>Что известно про пробелы сейчас</h4>
     <ol>
@@ -194,14 +202,29 @@ function cls(v) { return v === true ? "ok" : v === false ? "no" : "unk"; }
 function passes(s) { return s.topic === true && s.edition === true && s.text === true && s.action === true; }
 function possible(s) { return s.topic !== false && s.edition !== false && s.text !== false && s.action !== false; }
 
+function visibleIdx(q) {
+  const all = q.candidates.map((_, i) => i);
+  const rel = i => q.candidates[i].label === "yes";
+  const act = all.filter(i => q.candidates[i].obsolete !== true);
+  const obs = all.filter(i => q.candidates[i].obsolete === true);
+  if (act.some(rel)) return act;
+  if (obs.some(rel)) return obs.filter(rel);
+  return act.length ? act : all;
+}
+
 function verdictFor(q) {
-  if (!q.candidates.length) return { kind: "fail", text: "Совпадений в тексте пунктов нет. Попробуйте другие слова." };
+  const vis = visibleIdx(q);
+  if (!vis.length) return { kind: "fail", text: "Совпадений в тексте пунктов нет. Попробуйте другие слова." };
+  if (vis.every(i => q.candidates[i].obsolete === true)) {
+    return { kind: "obs", text: "Пункт найден только в неактуальной редакции. Если требование действует, в корпус нужно добавить актуальную редакцию. Если уже не действует, замечание снимается: это не нарушение." };
+  }
   const st = STATE[q.id];
-  if (st.some(passes)) {
-    const i = st.findIndex(passes);
+  const sv = vis.map(i => st[i]);
+  if (sv.some(passes)) {
+    const i = vis[sv.findIndex(passes)];
     return { kind: "pass", text: "Подходящий пункт: " + q.candidates[i].doc + ", п. " + q.candidates[i].clause + ". Все четыре проверки пройдены." };
   }
-  if (st.some(possible)) {
+  if (sv.some(possible)) {
     return { kind: "part", text: "Подходящий пункт пока не подтверждён. Отметьте шаги у кандидатов, где стоит «не проверено»." };
   }
   return { kind: "fail", text: "Подходящего пункта в найденных нет: ни один кандидат не проходит все четыре проверки." };
@@ -246,12 +269,18 @@ function render() {
   const q = CUR && getQ(CUR);
   if (!q) return;
   const v = verdictFor(q);
+  const vis = visibleIdx(q);
+  const hidden = q.candidates.length - vis.length;
+  const obsTier = vis.length > 0 && vis.every(i => q.candidates[i].obsolete === true);
+  const tier = obsTier
+    ? '<div class="tier">Второй этап: актуальных пунктов нет, найдено в неактуальной редакции.</div>'
+    : '<div class="tier">Первый этап: актуальные редакции' + (hidden ? (vis.some(i => q.candidates[i].label === 'yes') ? '. Актуальный пункт найден; неактуальные кандидаты скрыты.' : '. Актуального пункта нет; неактуальные кандидаты скрыты.') : '.') + '</div>';
   document.getElementById("result").innerHTML =
     '<div class="qtitle">Замечание: ' + esc(q.question) + '</div>' +
     '<div class="verdict ' + v.kind + '">' + esc(v.text) + '</div>' +
     '<p class="vnote">Вывод считается по отметкам ниже. Метки «тема» у примеров предварительные, их проверяет инженер.</p>' +
-    legendHTML() +
-    q.candidates.map((c, i) => candHTML(q, c, i)).join("");
+    legendHTML() + tier +
+    vis.map(i => candHTML(q, q.candidates[i], i)).join("");
 }
 
 function show(id) {
@@ -287,16 +316,23 @@ async function runManual() {
   btn.disabled = false;
   if (!ok) return;
   const scores = scoreBM25(BM, tokenize(text));
-  const top = [...scores].map((v, i) => [v, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 5);
-  const cands = top.map(([v, i], k) => {
+  const ranked = [...scores].map((v, i) => [v, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+  const isOld = i => CORPUS[i].doc.startsWith("(устарел)");
+  const active = ranked.filter(x => !isOld(x[1])).slice(0, 5);
+  const old = ranked.filter(x => isOld(x[1])).slice(0, 5);
+  const pick = active.length ? active : old;
+  const cands = pick.map(([v, i], k) => {
     const r = CORPUS[i];
-    return { doc: r.doc, clause: r.clause, text: r.text, label: null,
-             obsolete: r.doc.startsWith("(устарел)") ? true : null, bm25: k + 1 };
+    return { doc: r.doc, clause: r.clause, text: r.text, label: null, obsolete: isOld(i), bm25: k + 1 };
   });
   MANUAL = { id: "manual", question: text, candidates: cands };
   initState(MANUAL);
   show("manual");
-  document.getElementById("mstat").textContent = "Найдено пунктов: " + cands.length + ". Метки не проставлены: проверку ведёт пользователь.";
+  document.getElementById("mstat").textContent = active.length
+    ? "Найдено по актуальным редакциям: " + active.length + ". Метки не проставлены: проверку ведёт пользователь."
+    : old.length
+      ? "По актуальным редакциям пункта нет. Найдено только в неактуальных: " + old.length + ". Метки не проставлены."
+      : "Совпадений в тексте пунктов нет.";
 }
 
 document.getElementById("result").addEventListener("click", e => {
