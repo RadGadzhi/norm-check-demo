@@ -24,13 +24,13 @@
   button { font-family:inherit; }
 
   .hero { background:linear-gradient(120deg,#312e81 0%,#4338ca 45%,#c026d3 100%); color:#fff; padding:1.9rem 1.25rem 2.1rem; }
-  .hero-in { max-width:860px; margin:0 auto; }
+  .hero-in { max-width:1120px; margin:0 auto; }
   .hero h1 { font:600 1.75rem/1.2 var(--serif); margin:0; letter-spacing:-.01em; }
   .hero p { margin:.6rem 0 0; color:#e0e7ff; max-width:62ch; font-size:.98rem; }
   @media (max-width:600px) { .hero { padding:1.4rem .85rem 1.6rem; } .hero h1 { font-size:1.4rem; } }
 
   .status { position:sticky; top:0; z-index:30; background:rgba(247,245,255,.96); backdrop-filter:blur(6px); border-bottom:1px solid var(--rule); box-shadow:0 8px 20px -18px rgba(30,27,75,.6); }
-  .status-in { max-width:860px; margin:0 auto; padding:.6rem 1.25rem .65rem; }
+  .status-in { max-width:1120px; margin:0 auto; padding:.6rem 1.25rem .65rem; }
   @media (max-width:600px) { .status-in { padding:.5rem .85rem .55rem; } }
   .steps { display:flex; flex-wrap:wrap; gap:.35rem; list-style:none; margin:0; padding:0; font-size:.8rem; }
   .steps li { border-radius:999px; padding:.2rem .65rem; background:#eef2ff; color:var(--ink2); font-weight:600; }
@@ -38,7 +38,7 @@
   .steps li.cur { background:linear-gradient(90deg,#4338ca,#c026d3); color:#fff; box-shadow:0 4px 12px -6px rgba(67,56,202,.7); }
   .next { font-size:.86rem; color:var(--ink); margin:.45rem 0 0; font-weight:500; }
 
-  .wrap { max-width:860px; margin:0 auto; padding:1.25rem 1.25rem 3rem; }
+  .wrap { max-width:1120px; margin:0 auto; padding:1.25rem 1.25rem 3rem; }
   @media (max-width:600px) { .wrap { padding:.9rem .85rem 2.5rem; } }
 
   .picker { display:grid; grid-template-columns:1fr auto; gap:.6rem; align-items:end; background:var(--card); border-radius:16px; padding:1rem; box-shadow:0 1px 0 var(--rule), 0 8px 24px -16px rgba(67,56,202,.35); }
@@ -157,6 +157,21 @@
   .caveat { font-size:.84rem; color:var(--ink2); margin:1.4rem 0 0; }
   footer { font-size:.8rem; color:var(--ink2); margin-top:1rem; }
 
+  .tabs { display:flex; gap:.4rem; margin-top:.5rem; }
+  .tabs button { flex:1; font:600 .86rem var(--sans); border-radius:10px; padding:.45rem .6rem; border:2px solid #c7d2fe; background:#fff; color:var(--indigo); cursor:pointer; }
+  .tabs button[aria-selected="true"] { background:linear-gradient(90deg,#4338ca,#c026d3); color:#fff; border-color:transparent; }
+  .layout { display:block; }
+  .col-main { min-width:0; }
+  @media (min-width:960px) {
+    .tabs { display:none; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:1.5rem; align-items:start; }
+    .report { margin-top:0 !important; position:sticky; top:calc(var(--status-h,0px) + 16px); max-height:calc(100vh - var(--status-h,0px) - 32px); overflow:auto; }
+  }
+  @media (max-width:959px) {
+    .layout[data-view="check"] #report { display:none; }
+    .layout[data-view="report"] .col-main { display:none; }
+    .report { margin-top:0; }
+  }
   @media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
 </style>
 </head>
@@ -172,10 +187,16 @@
   <div class="status-in">
     <ol class="steps" id="steps"></ol>
     <p class="next" id="next"></p>
+    <div class="tabs" role="tablist" aria-label="Раздел">
+      <button type="button" role="tab" data-view-btn="check" aria-selected="true">Проверка</button>
+      <button type="button" role="tab" data-view-btn="report" aria-selected="false" id="tab-report">Отчёт · 0</button>
+    </div>
   </div>
 </div>
 
 <div class="wrap">
+  <div class="layout" id="layout" data-view="check">
+  <div class="col-main">
   <div class="picker">
     <div>
       <label for="qsel">Пример замечания</label>
@@ -193,10 +214,8 @@
 
   <main>
     <div id="result">
-      <div class="empty">Выберите пример или введите своё замечание. Каждое замечание попадает в отчёт внизу страницы.</div>
+      <div class="empty">Выберите пример или введите своё замечание. Каждое замечание попадает в отчёт.</div>
     </div>
-
-    <section class="report" id="report" aria-label="Отчёт по замечаниям"></section>
   </main>
 
   <details class="corpus">
@@ -226,6 +245,12 @@
 
   <p class="caveat">Пороги приёмки (recall@20 ≥ 95%, top-1 ≥ 85%) пока не измерены: эталонная разметка в работе. Метки «тема» у примеров предварительные, их проверяет инженер.</p>
   <footer>Пункт засчитывается только при четырёх «да». Демо показывает логику проверки, а не юридическое заключение. Отчёт хранится в этой вкладке: скопируйте или скачайте его до закрытия.</footer>
+
+  <p class="caveat">Пороги приёмки (recall@20 ≥ 95%, top-1 ≥ 85%) пока не измерены: эталонная разметка в работе. Метки «тема» у примеров предварительные, их проверяет инженер.</p>
+  </div>
+
+  <section class="report" id="report" aria-label="Отчёт по замечаниям"></section>
+  </div>
 </div>
 
 <script>
@@ -586,10 +611,23 @@ function measureStatus() {
 }
 window.addEventListener("resize", measureStatus);
 
+function setView(v) {
+  document.getElementById("layout").dataset.view = v;
+  document.querySelectorAll("[data-view-btn]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.viewBtn === v)));
+  if (window.innerWidth < 960) window.scrollTo({ top: document.getElementById("layout").offsetTop - 8, behavior: "smooth" });
+}
+function updateTabs() {
+  const c = countsByCode();
+  const pending = c.pend + c.obs;
+  document.getElementById("tab-report").textContent = "Отчёт · " + ITEMS.length + (pending ? " (ждут " + pending + ")" : "");
+}
+document.querySelectorAll("[data-view-btn]").forEach(b => b.addEventListener("click", () => setView(b.dataset.viewBtn)));
+
 function refresh() {
   renderWorkspace();
   renderReport();
   updateStatus();
+  updateTabs();
 }
 
 function scrollToResult() {
@@ -715,7 +753,7 @@ document.getElementById("result").addEventListener("click", e => {
 document.getElementById("report").addEventListener("click", e => {
   const el = e.target.closest("[data-act]");
   if (!el) return;
-  if (el.dataset.act === "open") { show(el.dataset.key, false); scrollToResult(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  if (el.dataset.act === "open") { show(el.dataset.key, false); setView("check"); scrollToResult(); }
   if (el.dataset.act === "copy") {
     const text = reportText();
     if (navigator.clipboard && navigator.clipboard.writeText) {
