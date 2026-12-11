@@ -12,6 +12,7 @@
   header { background:#fff; border-bottom:1px solid var(--line); padding:1.1rem 1.5rem; }
   header h1 { margin:0; font-size:1.2rem; }
   header p { margin:.3rem 0 0; color:var(--muted); font-size:.88rem; }
+  .scen { margin-top:.6rem; font-size:.88rem; color:var(--ink); background:#eef2ff; border-radius:8px; padding:.45rem .7rem; display:inline-block; }
   .wrap { display:grid; grid-template-columns:300px 1fr; gap:1.25rem; max-width:1200px; margin:1.25rem auto; padding:0 1.25rem; align-items:start; }
   @media (max-width:800px) { .wrap { grid-template-columns:1fr; } }
   .side h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 .5rem; }
@@ -21,15 +22,17 @@
   .notice { background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:.6rem .8rem; font-size:.82rem; color:#78350f; margin-bottom:.9rem; }
   .placeholder { color:var(--muted); background:var(--card); border:1px dashed var(--line); border-radius:12px; padding:2rem; text-align:center; }
   .qtitle { font-size:1.05rem; font-weight:600; margin:0 0 .6rem; }
-  .verdict { border-radius:10px; padding:.7rem .9rem; font-size:.92rem; margin-bottom:.4rem; }
+  .verdict { border-radius:10px; padding:.7rem .9rem; font-size:.95rem; margin-bottom:.4rem; font-weight:600; }
   .verdict.pass { background:var(--ok-bg); color:var(--ok); }
   .verdict.fail { background:var(--no-bg); color:var(--no); }
   .verdict.part { background:var(--part-bg); color:var(--part); }
   .vnote { font-size:.8rem; color:var(--muted); margin:0 0 1rem; }
+  .legend { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.75rem 1rem; margin-bottom:.9rem; font-size:.83rem; }
+  .legend ol { margin:.3rem 0 .4rem 1.1rem; padding:0; }
+  .legend li { margin:.15rem 0; }
+  .legend .mark { color:var(--muted); font-size:.8rem; }
   .cand { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.85rem 1rem; margin-bottom:.7rem; }
-  .cand-head { display:flex; justify-content:space-between; gap:.75rem; align-items:flex-start; flex-wrap:wrap; }
   .doc { font-size:.9rem; font-weight:600; }
-  .rank { font-size:.76rem; color:var(--muted); white-space:nowrap; }
   .tags { margin:.4rem 0; }
   .tag { display:inline-block; font-size:.75rem; padding:.1rem .5rem; border-radius:999px; margin:0 .3rem .3rem 0; background:var(--unk-bg); color:var(--unk); }
   .tag.t-no { background:var(--no-bg); color:var(--no); }
@@ -43,7 +46,10 @@
   .chk.ok { background:var(--ok-bg); border-color:#86efac; color:var(--ok); }
   .chk.no { background:var(--no-bg); border-color:#fca5a5; color:var(--no); }
   .chk.unk { background:var(--unk-bg); }
-  .hint { font-size:.78rem; color:var(--muted); margin:.5rem 0 0; }
+  details.eng { margin-top:.6rem; font-size:.8rem; color:var(--muted); }
+  details.eng summary { cursor:pointer; color:var(--accent); }
+  .about { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.85rem 1rem; font-size:.86rem; margin-top:1rem; }
+  .about b { display:block; margin-bottom:.25rem; }
   footer { max-width:1200px; margin:1rem auto 2rem; padding:0 1.25rem; font-size:.78rem; color:var(--muted); }
 </style>
 </head>
@@ -51,17 +57,22 @@
 <header>
   <h1>Проверка пунктов нормативов по замечанию</h1>
   <p>Демо на государственных нормах: 11 документов, 6551 пункт. Кандидаты найдены гибридным поиском (BM25 и bge-m3, RRF k=60).</p>
+  <div class="scen">Замечание инспектора → система ищет пункт нормативов → четыре проверки → вывод</div>
 </header>
 
 <div class="wrap">
   <aside class="side">
-    <div class="notice">Метки «тема» проставлены автором демо и не проверены инженером. Редакция считается по статусу документа в корпусе. Шаг 4 отмечает пользователь: демо его не рассчитывает.</div>
+    <div class="notice">Метки «тема» проставлены автором демо и не проверены инженером. Редакция считается по статусу документа в корпусе. Шаг 4 отмечает инженер вручную: демо его не рассчитывает.</div>
     <h2>Вопросы</h2>
     <div id="questions"></div>
   </aside>
   <main id="result">
-    <div class="placeholder">Выберите вопрос слева. Затем отметьте каждую из четырёх проверок для кандидатов: нажатие переключает «?» → да → нет.</div>
+    <div class="placeholder">Выберите вопрос слева. Ниже появятся кандидаты и четыре проверки для каждого.</div>
   </main>
+</div>
+
+<div class="wrap" style="margin-top:0">
+  <div style="grid-column:1 / -1"></div>
 </div>
 
 <footer>Пункт засчитывается только при четырёх «да». Демо показывает логику проверки, а не юридическое заключение.</footer>
@@ -74,7 +85,7 @@ const CHECKS = [
   ["topic", "1. Документ по теме"],
   ["edition", "2. Редакция действует"],
   ["text", "3. Текст подтверждает"],
-  ["action", "4. Влечёт действие"]
+  ["action", "4. Влечёт действие (отмечает инженер)"]
 ];
 const STATE = {};
 const OPEN = new Set();
@@ -94,7 +105,7 @@ function initState() {
 }
 
 function cycle(v) { return v === null ? true : v === true ? false : null; }
-function tri(v) { return v === true ? "да" : v === false ? "нет" : "?"; }
+function tri(v) { return v === true ? "да" : v === false ? "нет" : "не проверено"; }
 function cls(v) { return v === true ? "ok" : v === false ? "no" : "unk"; }
 function passes(s) { return s.topic === true && s.edition === true && s.text === true && s.action === true; }
 function possible(s) { return s.topic !== false && s.edition !== false && s.text !== false && s.action !== false; }
@@ -103,12 +114,12 @@ function verdictFor(q) {
   const st = STATE[q.id];
   if (st.some(passes)) {
     const i = st.findIndex(passes);
-    return { kind: "pass", text: "Пункт подтверждён по всем четырём проверкам: #" + (i + 1) + ", " + q.candidates[i].doc + ", п. " + q.candidates[i].clause };
+    return { kind: "pass", text: "Подходящий пункт: " + q.candidates[i].doc + ", п. " + q.candidates[i].clause + ". Все четыре проверки пройдены." };
   }
   if (st.some(possible)) {
-    return { kind: "part", text: "Проверки не завершены. Отметьте все шаги у кандидатов, где стоит «?»." };
+    return { kind: "part", text: "Подходящий пункт пока не подтверждён. Отметьте шаги у кандидатов, где стоит «не проверено»." };
   }
-  return { kind: "fail", text: "Ни один из найденных пунктов не проходит все четыре проверки." };
+  return { kind: "fail", text: "Подходящего пункта в найденных нет: ни один кандидат не проходит все четыре проверки." };
 }
 
 function candHTML(q, c, i) {
@@ -124,11 +135,24 @@ function candHTML(q, c, i) {
     '<button class="chk ' + cls(s[k]) + '" data-act="chk" data-q="' + q.id + '" data-i="' + i + '" data-k="' + k + '">' +
     '<span>' + label + '</span><b>' + tri(s[k]) + '</b></button>').join('');
   return '<div class="cand">' +
-    '<div class="cand-head"><div class="doc">' + esc(c.doc) + ', п. ' + esc(c.clause) + '</div>' +
-    '<div class="rank">#' + (i + 1) + ' · BM25 ' + (c.bm25 ?? '—') + ' · вектор ' + (c.vec ?? '—') + '</div></div>' +
-    '<div class="tags"><span class="tag">тема: ' + TOPIC_LABEL[c.label] + ' (метка автора)</span>' + obs + '</div>' +
+    '<div class="doc">#' + (i + 1) + ' · ' + esc(c.doc) + ', п. ' + esc(c.clause) + '</div>' +
+    '<div class="tags"><span class="tag">тема по метке автора: ' + TOPIC_LABEL[c.label] + '</span>' + obs + '</div>' +
     body +
     '<div class="checks">' + checks + '</div>' +
+    '<details class="eng"><summary>Для инженеров: ранги поиска</summary>' +
+    'BM25: ' + (c.bm25 ?? '—') + ' · векторный поиск: ' + (c.vec ?? '—') + '</details>' +
+    '</div>';
+}
+
+function legendHTML() {
+  return '<div class="legend"><b>Как читать проверки</b>' +
+    '<ol>' +
+    '<li>Документ по теме: пункт о том же предмете, что замечание.</li>' +
+    '<li>Редакция действует: документ был в силе на дату проверки.</li>' +
+    '<li>Текст подтверждает: в самом пункте есть требование, а не только заголовок.</li>' +
+    '<li>Влечёт действие: требование порождает конкретное действие, его оценивает инженер.</li>' +
+    '</ol>' +
+    '<div class="mark">Нажмите на шаг, чтобы переключить: «не проверено» → «да» → «нет». Пункт подходит, только если все четыре «да».</div>' +
     '</div>';
 }
 
@@ -137,10 +161,13 @@ function render() {
   const q = DATA.find(x => x.id === CUR);
   const v = verdictFor(q);
   document.getElementById("result").innerHTML =
-    '<div class="qtitle">' + esc(q.question) + '</div>' +
+    '<div class="qtitle">Замечание: ' + esc(q.question) + '</div>' +
     '<div class="verdict ' + v.kind + '">' + esc(v.text) + '</div>' +
-    '<p class="vnote">Вердикт считается по отметкам ниже. Метки «тема» предварительные: их проверяет инженер.</p>' +
-    q.candidates.map((c, i) => candHTML(q, c, i)).join("");
+    '<p class="vnote">Вывод считается по отметкам ниже. Метки «тема» предварительные, их проверяет инженер.</p>' +
+    legendHTML() +
+    q.candidates.map((c, i) => candHTML(q, c, i)).join("") +
+    '<div class="about"><b>Что это показывает</b>Как система сужает замечание до пункта нормативов и показывает, по каким шагам пункт принят или отклонён.' +
+    '<br><b>Чего ещё нет</b>Измеренного качества поиска на реальных замечаниях и расчёта времени подбора. Эти цифры в работе и здесь не показаны.</div>';
 }
 
 function show(id) {
