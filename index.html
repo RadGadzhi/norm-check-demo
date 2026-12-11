@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка ответов по нормативным документам — демо</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1d1d1f; line-height: 1.5; }
+  h1 { font-size: 1.4rem; margin-bottom: .3rem; }
+  .note { color: #555; font-size: .9rem; margin-top: 0; }
+  .banner { background: #fff8e1; border-left: 3px solid #d4a017; padding: .6rem .8rem; font-size: .9rem; margin: 1rem 0; }
+  .q { display: block; width: 100%; text-align: left; padding: .7rem .9rem; margin: .4rem 0; border: 1px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
+  .q:hover, .q.active { border-color: #1a6fb8; background: #f2f7fc; }
+  .card { border: 1px solid #ddd; border-radius: 10px; padding: 1rem 1.2rem; margin-top: 1rem; }
+  .verdict { margin: .4rem 0 .8rem; font-weight: 600; }
+  .cand { border-top: 1px solid #eee; padding: .6rem 0; }
+  .cand .doc { font-size: .9rem; color: #333; }
+  .cand .txt { font-size: .92rem; color: #222; margin: .3rem 0; white-space: pre-line; }
+  .meta { font-size: .8rem; color: #666; }
+  .tag { display: inline-block; font-size: .78rem; padding: .1rem .45rem; border-radius: 6px; margin-right: .3rem; }
+  .yes { background: #e8f6ec; color: #1a7f37; }
+  .partial { background: #fff4d6; color: #7a5a00; }
+  .no { background: #fdecea; color: #b42318; }
+  .obs { background: #ececec; color: #333; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin-top: .3rem; }
+  td { border-bottom: 1px solid #f0f0f0; padding: .25rem .2rem; vertical-align: top; }
+  footer { margin-top: 2rem; font-size: .85rem; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>Проверка ответов по нормативным документам</h1>
+<p class="note">Демо на государственных нормах: 11 документов, 6551 пункт. Поиск гибридный: BM25 и bge-m3, объединённые по RRF (k=60). Выберите вопрос.</p>
+
+<div class="banner">Поиск выполнен полностью. Оценки релевантности (метки «да / частично / нет») подготовлены автором демо и требуют проверки инженером. Редакция проверяется по статусу документа в корпусе. Шаг «требование влечёт действие» здесь не проверяется.</div>
+
+<div id="questions"></div>
+<div id="result"></div>
+
+<footer>
+  Пункт засчитывается только при четырёх «да»: документ по теме, редакция действует, текст подтверждает, требование влечёт действие. Демо не заменяет юридическую проверку.
+</footer>
+
+<script>
+const LABEL = { yes: "да", partial: "частично", no: "нет" };
+
+function tag(cls, text) { return '<span class="tag ' + cls + '">' + text + '</span>'; }
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function candidateHTML(c) {
+  const edition = c.obsolete
+    ? tag("obs", "редакция: устарела") + tag("no", "редакция: не действует")
+    : tag("yes", "редакция: по статусу в корпусе — действует");
+  const topic = tag(c.label, "тема: " + LABEL[c.label]);
+  const text = c.label === "no" ? "" : '<div class="txt">' + esc(c.text) + '…</div>';
+  const step3 = c.label === "yes" && !c.obsolete ? "да (требует проверки инженером)"
+              : c.label === "partial" ? "частично" : "нет";
+  return '<div class="cand">' +
+    '<div class="doc">' + esc(c.doc) + ', п. ' + esc(c.clause) + '</div>' +
+    '<div class="meta">BM25: ' + (c.bm25 ?? "вне top-50") + ' · вектор: ' + (c.vec ?? "вне top-50") + '</div>' +
+    '<div>' + topic + edition + '</div>' + text +
+    '<table>' +
+    '<tr><td>1. Документ по теме</td><td>' + LABEL[c.label] + '</td></tr>' +
+    '<tr><td>2. Редакция действует</td><td>' + (c.obsolete ? "нет" : "да (по статусу)") + '</td></tr>' +
+    '<tr><td>3. Текст подтверждает</td><td>' + step3 + '</td></tr>' +
+    '<tr><td>4. Требование влечёт действие</td><td>не проверено</td></tr>' +
+    '</table></div>';
+}
+
+let DATA = [];
+
+function show(id) {
+  const q = DATA.find(x => x.id === id);
+  document.querySelectorAll(".q").forEach(b => b.classList.toggle("active", b.dataset.id === id));
+  document.getElementById("result").innerHTML =
+    '<div class="card"><div class="verdict">' + esc(q.verdict) + '</div>' +
+    q.candidates.slice(0, 6).map(candidateHTML).join("") + '</div>';
+}
+
+fetch("data/candidates.json")
+  .then(r => r.json())
+  .then(json => {
+    DATA = json;
+    const box = document.getElementById("questions");
+    DATA.forEach(q => {
+      const b = document.createElement("button");
+      b.className = "q";
+      b.dataset.id = q.id;
+      b.textContent = q.question;
+      b.onclick = () => show(q.id);
+      box.appendChild(b);
+    });
+  })
+  .catch(() => {
+    document.getElementById("questions").innerHTML = "<p>Не удалось загрузить данные демо.</p>";
+  });
+</script>
+</body>
+</html>
