@@ -3,134 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проверка пунктов нормативов — демо</title>
+<title>Проверка пункта норматива по замечанию — демо</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root { --ink:#1c1f24; --muted:#6b7280; --line:#e5e7eb; --bg:#f6f7f9; --card:#fff; --accent:#1d4ed8;
-          --ok:#15803d; --ok-bg:#dcfce7; --part:#92400e; --part-bg:#fef3c7; --no:#b91c1c; --no-bg:#fee2e2; --unk:#374151; --unk-bg:#f3f4f6; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; font-size:15px; }
-  header { background:#fff; border-bottom:1px solid var(--line); padding:1.1rem 1.25rem; }
-  header h1 { margin:0; font-size:1.2rem; line-height:1.3; }
-  header p { margin:.3rem 0 0; color:var(--muted); font-size:.88rem; }
-  .scen { margin-top:.6rem; font-size:.88rem; background:#eef2ff; border-radius:8px; padding:.45rem .7rem; display:inline-block; }
-  .wrap { display:grid; grid-template-columns:300px 1fr; gap:1.25rem; max-width:1200px; margin:1.25rem auto; padding:0 1.25rem; align-items:start; }
-  .side h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0 0 .5rem; }
-  .qbtn { display:block; width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:.6rem .75rem; margin-bottom:.45rem; cursor:pointer; font:inherit; font-size:.9rem; color:var(--ink); }
-  .qbtn:hover { border-color:#c7d2fe; }
-  .qbtn.active { border-color:var(--accent); box-shadow:0 0 0 2px #dbeafe; }
-  .qsel { display:block; width:100%; font:inherit; font-size:1rem; padding:.7rem; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); }
-  .notice { background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:.6rem .8rem; font-size:.82rem; color:#78350f; margin-bottom:.9rem; }
-  .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.8rem 1rem; margin-bottom:.9rem; }
-  .box summary { cursor:pointer; font-weight:600; color:var(--ink); }
-  .box textarea { width:100%; font:inherit; font-size:.92rem; padding:.55rem .65rem; border:1px solid var(--line); border-radius:8px; margin-top:.6rem; resize:vertical; }
-  .btn { margin-top:.5rem; font:inherit; font-size:.92rem; background:var(--accent); color:#fff; border:0; border-radius:8px; padding:.55rem .9rem; cursor:pointer; }
-  .btn:disabled { opacity:.5; cursor:default; }
-  .hint { font-size:.8rem; color:var(--muted); margin:.45rem 0 0; }
-  .placeholder { color:var(--muted); background:var(--card); border:1px dashed var(--line); border-radius:12px; padding:1.5rem; text-align:center; }
-  .qtitle { font-size:1.02rem; font-weight:600; margin:0 0 .6rem; }
-  .verdict { border-radius:10px; padding:.7rem .9rem; font-size:.95rem; margin-bottom:.4rem; font-weight:600; }
-  .verdict.pass { background:var(--ok-bg); color:var(--ok); }
-  .verdict.fail { background:var(--no-bg); color:var(--no); }
-  .verdict.part { background:var(--part-bg); color:var(--part); }
-  .verdict.obs { background:#eef2ff; color:#3730a3; }
-  .tier { font-size:.8rem; color:var(--muted); margin:0 0 .5rem; }
-  .vnote { font-size:.8rem; color:var(--muted); margin:0 0 .9rem; }
-  .legend { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.75rem 1rem; margin-bottom:.9rem; font-size:.84rem; }
-  .legend ol { margin:.3rem 0 .4rem 1.1rem; padding:0; }
-  .legend li { margin:.15rem 0; }
-  .legend .mark { color:var(--muted); font-size:.8rem; }
-  .cand { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.85rem 1rem; margin-bottom:.7rem; }
-  .doc { font-size:.9rem; font-weight:600; }
-  .tags { margin:.4rem 0; }
-  .tag { display:inline-block; font-size:.75rem; padding:.1rem .5rem; border-radius:999px; margin:0 .3rem .3rem 0; background:var(--unk-bg); color:var(--unk); }
-  .tag.t-no { background:var(--no-bg); color:var(--no); }
-  .txt { font-size:.87rem; background:#f9fafb; border-radius:8px; padding:.5rem .7rem; white-space:pre-line; }
-  .txt.clip { max-height:4.6em; overflow:hidden; }
-  .link { background:none; border:0; padding:.2rem 0 0; color:var(--accent); font:inherit; font-size:.8rem; cursor:pointer; }
-  .checks { display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; margin-top:.7rem; }
-  .chk { border:1px solid var(--line); background:#fff; border-radius:8px; padding:.4rem .5rem; font:inherit; font-size:.76rem; text-align:left; cursor:pointer; color:var(--ink); display:flex; flex-direction:column; gap:.15rem; min-width:0; }
-  .chk b { font-size:.85rem; }
-  .chk.ok { background:var(--ok-bg); border-color:#86efac; color:var(--ok); }
-  .chk.no { background:var(--no-bg); border-color:#fca5a5; color:var(--no); }
-  .chk.unk { background:var(--unk-bg); }
-  details.eng { margin-top:.6rem; font-size:.8rem; color:var(--muted); }
-  details.eng summary { cursor:pointer; color:var(--accent); }
-  .about { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.85rem 1rem; font-size:.86rem; margin-top:1rem; }
-  .about b { display:block; margin-top:.4rem; }
-  .corpus ol { margin:.4rem 0 .4rem 1.2rem; padding:0; font-size:.88rem; }
-  .corpus li { margin:.25rem 0; }
-  .corpus h4 { margin:.8rem 0 .2rem; font-size:.9rem; }
-  footer { max-width:1200px; margin:1rem auto 2rem; padding:0 1.25rem; font-size:.78rem; color:var(--muted); }
-  @media (max-width:800px) {
-    .wrap { grid-template-columns:1fr; gap:.8rem; margin:.8rem auto; padding:0 .8rem; }
-    header { padding:.9rem .8rem; }
-    header h1 { font-size:1.1rem; }
-    .checks { grid-template-columns:1fr 1fr; }
-    .chk { font-size:.8rem; }
-    .notice { font-size:.8rem; }
+  :root {
+    --paper:#f1f3f0; --sheet:#fbfcfb; --ink:#18212b; --ink2:#4b5563; --rule:#cfd6dc;
+    --pass:#1d6a48; --pass-bg:#d9ebe2; --fail:#963a28; --fail-bg:#f2dcd5;
+    --part:#7d5700; --part-bg:#f5e8c4; --old:#3d4979; --old-bg:#e0e3f2; --focus:#0a57c2;
+    --serif:"Literata", Georgia, "Times New Roman", serif;
+    --sans:"Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:400 16px/1.5 var(--sans); }
+  :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+
+  .sheet { max-width:820px; margin:0 auto; padding:2rem 1.25rem 3rem; }
+  @media (max-width:600px) { .sheet { padding:1.25rem .85rem 2.5rem; } }
+
+  h1 { font:600 1.6rem/1.25 var(--serif); margin:0; letter-spacing:-.01em; }
+  .lead { margin:.5rem 0 0; color:var(--ink2); max-width:60ch; font-size:.95rem; }
+  .flow { list-style:none; margin:1.1rem 0 0; padding:0; display:flex; flex-wrap:wrap; gap:.35rem .9rem; font-size:.88rem; color:var(--ink2); }
+  .flow li::before { content:counter(step) " "; counter-increment:step; font-weight:600; color:var(--ink); }
+  .flow { counter-reset:step; }
+  @media (max-width:600px) { .flow { display:grid; grid-template-columns:1fr 1fr; } }
+
+  .picker { display:grid; grid-template-columns:1fr auto; gap:.6rem; align-items:end; margin:1.6rem 0 0; padding-top:1.25rem; border-top:1px solid var(--rule); }
+  .picker label { display:block; font-size:.85rem; color:var(--ink2); margin-bottom:.3rem; }
+  select, textarea { font:inherit; font-size:1rem; color:var(--ink); background:var(--sheet); border:1px solid var(--rule); border-radius:6px; padding:.6rem .7rem; width:100%; }
+  textarea { resize:vertical; min-height:5.5rem; }
+  .btn { font:500 .95rem var(--sans); color:var(--ink); background:transparent; border:1px solid var(--ink); border-radius:6px; padding:.6rem 1rem; cursor:pointer; white-space:nowrap; }
+  .btn:hover { background:var(--ink); color:var(--sheet); }
+  .btn.solid { background:var(--ink); color:var(--sheet); }
+  .btn.solid:hover { background:#000; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  @media (max-width:600px) { .picker { grid-template-columns:1fr; } .btn { width:100%; } }
+
+  .own { margin-top:.9rem; padding:1rem; background:var(--sheet); border:1px solid var(--rule); border-radius:8px; }
+  .own[hidden] { display:none; }
+  .hint { font-size:.84rem; color:var(--ink2); margin:.5rem 0 0; }
+
+  .protocol { margin-top:2rem; }
+  .remark { font:italic 400 1.08rem/1.5 var(--serif); margin:0; padding:0 0 0 1rem; border-left:3px solid var(--ink); }
+  .remark-label { font-size:.82rem; color:var(--ink2); margin:0 0 .35rem; }
+
+  .verdict { margin-top:1.25rem; padding:.9rem 1rem; border-radius:6px; font-weight:500; line-height:1.4; border-left:6px solid; }
+  .verdict.pass { background:var(--pass-bg); border-color:var(--pass); color:var(--pass); }
+  .verdict.fail { background:var(--fail-bg); border-color:var(--fail); color:var(--fail); }
+  .verdict.part { background:var(--part-bg); border-color:var(--part); color:var(--part); }
+  .verdict.obs { background:var(--old-bg); border-color:var(--old); color:var(--old); }
+  .verdict-note { font-size:.84rem; color:var(--ink2); margin:.5rem 0 0; }
+
+  .tier { margin:1.6rem 0 .2rem; font-size:.88rem; color:var(--ink2); padding-bottom:.5rem; border-bottom:1px solid var(--rule); }
+
+  .row { padding:1.1rem 0; border-bottom:1px solid var(--rule); }
+  .where { font-weight:600; font-size:.95rem; }
+  .meta { display:flex; flex-wrap:wrap; gap:.3rem .5rem; margin:.3rem 0 0; font-size:.8rem; color:var(--ink2); }
+  .pill { border:1px solid var(--rule); border-radius:999px; padding:.05rem .55rem; background:var(--sheet); }
+  .pill.old { border-color:var(--old); color:var(--old); }
+  .clause { font:400 .95rem/1.6 var(--serif); margin:.7rem 0 0; color:#262e38; }
+  .clause.clip { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .more { background:none; border:0; padding:.25rem 0 0; font:inherit; font-size:.82rem; color:var(--focus); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+
+  .checks { display:grid; grid-template-columns:repeat(4,1fr); gap:.5rem; margin-top:.9rem; }
+  .chk { background:var(--sheet); border:1px dashed #9aa5b0; border-radius:6px; padding:.5rem .55rem .55rem; text-align:left; cursor:pointer; font:inherit; color:var(--ink); display:flex; flex-direction:column; gap:.25rem; min-width:0; transition:background-color .15s, border-color .15s; }
+  .chk .k { font-size:.8rem; color:var(--ink2); line-height:1.25; }
+  .chk .v { font-weight:600; font-size:.9rem; }
+  .chk.ok { background:var(--pass-bg); border:1px solid var(--pass); color:var(--pass); }
+  .chk.no { background:var(--fail-bg); border:1px solid var(--fail); color:var(--fail); }
+  .chk.ok .k, .chk.no .k { color:inherit; }
+  .chk:hover { border-color:var(--ink); }
+  .chk.ok:hover, .chk.no:hover { filter:brightness(.97); }
+  .checks-note { font-size:.8rem; color:var(--ink2); margin:.5rem 0 0; }
+  @media (max-width:600px) {
+    .checks { gap:.35rem; }
+    .chk { padding:.45rem .4rem; }
+    .chk .k { font-size:.74rem; }
+  }
+
+  details.how { margin-top:1.25rem; font-size:.88rem; color:var(--ink2); }
+  details.how summary { cursor:pointer; color:var(--ink); }
+  details.how ol { margin:.5rem 0 0 1.1rem; padding:0; }
+  details.how li { margin:.2rem 0; }
+
+  .empty { margin-top:2rem; padding:2rem 0; color:var(--ink2); border-top:1px solid var(--rule); font-size:.95rem; }
+
+  .corpus { margin-top:3rem; border-top:1px solid var(--rule); padding-top:1rem; }
+  .corpus summary { cursor:pointer; font-weight:600; }
+  .corpus h3 { font:600 .95rem var(--sans); margin:1.1rem 0 .3rem; }
+  .corpus ol { margin:0; padding-left:1.2rem; font-size:.92rem; }
+  .corpus li { margin:.3rem 0; }
+  .caveat { font-size:.84rem; color:var(--ink2); margin:1.6rem 0 0; }
+  footer { font-size:.8rem; color:var(--ink2); margin-top:1.5rem; }
+
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Проверка пунктов нормативов по замечанию</h1>
-  <p>Демо на государственных нормах: 11 документов, 6551 пункт. Кандидаты найдены гибридным поиском (BM25 и bge-m3, RRF k=60).</p>
-  <div class="scen">Замечание → поиск пункта нормативов → четыре проверки → вывод</div>
-</header>
+<div class="sheet">
+  <h1>Проверка пункта норматива по замечанию</h1>
+  <p class="lead">Инженер получает замечание проверяющего и ищет пункт нормативов, который его закрывает. Демо показывает, как поиск сужает кандидатов и почему пункт принимается или отклоняется.</p>
+  <ol class="flow">
+    <li>замечание</li><li>поиск по корпусу</li><li>четыре проверки</li><li>вывод</li>
+  </ol>
 
-<div class="wrap">
-  <aside class="side">
-    <div class="notice">Метки «тема» у примеров проставлены автором демо и не проверены инженером. Шаг 4 отмечает инженер вручную.</div>
-    <h2>Примеры замечаний</h2>
-    <select id="qsel" class="qsel" aria-label="Пример замечания"><option value="">Выбрать пример…</option></select>
-  </aside>
-
-  <main>
-    <details class="box" id="manual">
-      <summary>Ввести своё замечание</summary>
-      <textarea id="rem" rows="3" aria-label="Текст замечания">Работник работает на высоте около 3 м без страховочного пояса, площадка не огорожена.</textarea>
-      <button id="go" class="btn" type="button">Подобрать пункты</button>
-      <div id="mstat" class="hint">Свободный ввод ищет только по тексту пунктов (BM25). Векторный поиск bge-m3 в демо не работает, поэтому выдача беднее, чем в рабочем месте.</div>
-    </details>
-
-    <div id="result">
-      <div class="placeholder">Выберите пример или введите своё замечание. Для каждого кандидата отмечаются четыре проверки.</div>
+  <div class="picker">
+    <div>
+      <label for="qsel">Пример замечания</label>
+      <select id="qsel"><option value="">Выбрать пример</option></select>
     </div>
-  </main>
-</div>
+    <button class="btn" id="own-toggle" type="button" aria-expanded="false" aria-controls="own">Своё замечание</button>
+  </div>
 
-<div class="wrap" style="margin-top:0">
-  <details class="box corpus" style="grid-column:1 / -1">
+  <div class="own" id="own" hidden>
+    <label for="rem" class="remark-label">Текст замечания</label>
+    <textarea id="rem" rows="3">Работник работает на высоте около 3 м без страховочного пояса, площадка не огорожена.</textarea>
+    <div style="margin-top:.6rem"><button id="go" class="btn solid" type="button">Подобрать пункты</button></div>
+    <p class="hint" id="mstat">Свободный ввод ищет только по тексту пунктов (BM25). Векторный поиск bge-m3 в демо не работает, поэтому выдача беднее, чем в рабочем месте.</p>
+  </div>
+
+  <main id="result" class="protocol">
+    <div class="empty">Выберите пример или введите своё замечание. Для каждого найденного пункта отмечаются четыре проверки.</div>
+  </main>
+
+  <details class="corpus">
     <summary>Как формируется корпус</summary>
-    <h4>Путь документа от файла до поиска</h4>
+    <h3>От файла до поиска</h3>
     <ol>
       <li>Загрузка исходника: PDF с текстовым слоем, DOC, DOCX или RTF.</li>
-      <li>Извлечение текста и разбиение на пункты. Структуру предлагает LLM, код проверяет ответ: индексы из списка, без повторов, номера по возрастанию, текст пункта не переписывается.</li>
-      <li>Реквизиты из титула: название, номер, дата редакции. Расхождения помечаются.</li>
-      <li>Ручная проверка инженером: сверка с оригиналом, исправление пропусков и маркеров, статус актуальности.</li>
-      <li>Утверждение: документ получает статус актуальности. Неактуальные редакции остаются в корпусе и ищутся вторым этапом.</li>
+      <li>Разбиение на пункты. LLM предлагает границы, код проверяет ответ: индексы из списка, без повторов, номера по возрастанию. Текст пункта не переписывается.</li>
+      <li>Реквизиты из титула: название, номер, дата редакции.</li>
+      <li>Проверка инженером: сверка с оригиналом, исправление пропусков, статус актуальности.</li>
+      <li>Утверждение. Неактуальные редакции остаются в корпусе и ищутся вторым этапом.</li>
       <li>Публикация: корпус и векторы bge-m3 переключаются одной ревизией. Предыдущая ревизия сохраняется для отката.</li>
     </ol>
-    <h4>Как идёт поиск</h4>
+    <h3>Как идёт поиск</h3>
     <ol>
       <li>Сначала поиск по актуальным редакциям.</li>
-      <li>Если пункта там нет, поиск по неактуальным редакциям. Найденное здесь помечается.</li>
-      <li>Результат второго этапа означает одно из двух: корпус нужно обновить актуальной редакцией, либо требование уже не действует и замечание не является нарушением.</li>
+      <li>Если пункта там нет, поиск по неактуальным. Найденное помечается.</li>
+      <li>Такой результат означает одно из двух: корпус нужно обновить актуальной редакцией, либо требование уже не действует и замечание не является нарушением.</li>
     </ol>
-    <h4>Что известно про пробелы сейчас</h4>
+    <h3>Известные пробелы</h3>
     <ol>
-      <li>В Федеральных законах 116-ФЗ и 7-ФЗ тела некоторых статей не извлечены: в индексе только заголовки. Норма, которая есть только в теле статьи, не находится.</li>
-      <li>В Правилах о противопожарном режиме индекс обрывается на пункте 133. Пункты дальше в поиске не участвуют.</li>
+      <li>В 116-ФЗ и 7-ФЗ тела некоторых статей не извлечены: в индексе только заголовки. Норма, которая есть только в теле статьи, не находится.</li>
+      <li>В Правилах о противопожарном режиме индекс обрывается на пункте 133.</li>
       <li>Внутренние документы организаций в индекс не входят.</li>
     </ol>
-    <h4>Что ещё не подтверждено</h4>
-    <ol>
-      <li>Порог приёмки (recall@20 ≥ 95%, top-1 ≥ 85%) пока не измерен: эталонная разметка в работе. Метки на этой странице предварительные.</li>
-    </ol>
   </details>
-</div>
 
-<footer>Пункт засчитывается только при четырёх «да». Демо показывает логику проверки, а не юридическое заключение.</footer>
+  <p class="caveat">Пороги приёмки (recall@20 ≥ 95%, top-1 ≥ 85%) пока не измерены: эталонная разметка в работе. Метки «тема» у примеров предварительные, их проверяет инженер.</p>
+  <footer>Пункт засчитывается только при четырёх «да». Демо показывает логику проверки, а не юридическое заключение.</footer>
+</div>
 
 <script>
 const DATA = [{"id": "q1", "question": "Какие обязанности у организации, эксплуатирующей опасный производственный объект?", "verdict": "Частично. Статья 9 закона о промбезопасности (обязанности эксплуатирующей организации) в выдаче не появилась: пробел индекса, см. сверку статей.", "candidates": [{"doc": "Федеральный закон от 21.07.1997 № 116-ФЗ «О промышленной безопасности опасных производстве", "clause": "Статья 11", "bm25": 5, "vec": 3, "text": "Статья 11. Требования к организации производственного контроля за соблюдением требований промышленной безопасности и управления промышленной безопасностью\n(в ред. Федерального закона от 04.03.2013 N 22-ФЗ)\n1. Организация, эксплуат", "label": "partial", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "10", "bm25": 8, "vec": 2, "text": "10. Организации, эксплуатирующие объекты, на которых ведутся горные работы и переработка полезных ископаемых, обязаны организовывать и осуществлять производственный контроль за соблюдением требований промышленной безопасности. Отв", "label": "yes", "obsolete": false}, {"doc": "Федеральный закон от 21.07.1997 № 116-ФЗ «О промышленной безопасности опасных производстве", "clause": "5", "bm25": 6, "vec": 8, "text": "5. Организация, эксплуатирующая опасный производственный объект, ее работники, организация, проводившая экспертизу промышленной безопасности, обязаны представлять комиссии по техническому расследованию причин аварии всю информацию", "label": "partial", "obsolete": false}, {"doc": "Федеральный закон от 21.07.1997 № 116-ФЗ «О промышленной безопасности опасных производстве", "clause": "4", "bm25": 1, "vec": 37, "text": "4. Декларация промышленной безопасности утверждается руководителем организации, эксплуатирующей опасный производственный объект.\nРуководитель организации, эксплуатирующей опасный производственный объект, несет ответственность за п", "label": "no", "obsolete": false}, {"doc": "Федеральный закон от 21.07.1997 № 116-ФЗ «О промышленной безопасности опасных производстве", "clause": "4", "bm25": 7, "vec": 27, "text": "4. В случае, если при проектировании, строительстве, эксплуатации, реконструкции, капитальном ремонте, консервации или ликвидации опасного производственного объекта требуется отступление от требований промышленной безопасности, ус", "label": "no", "obsolete": false}, {"doc": "Об утверждении Федеральных норм и правил в области промышленной безопасности \"Правила безо", "clause": "33", "bm25": 3, "vec": 47, "text": "33. Транспортирование взрывчатых материалов от склада взрывчатых материалов на места работ в пределах опасного производственного объекта должно проводиться по маршрутам, утвержденным руководителем (техническим руководителем) орган", "label": "no", "obsolete": false}]}, {"id": "q2", "question": "Какие требования к допуску работников к работам на высоте?", "verdict": "Найдено: требования Приказа Минтруда 155н по допуску к работам на высоте.", "candidates": [{"doc": "Приказ Минтруда РФ от 28.03.2014 N 155Н Об утверждении Правил по охране", "clause": "9", "bm25": 1, "vec": 3, "text": "9. Работодатель (уполномоченное им лицо) обязан организовать до начала проведения работы на высоте обучение безопасным методам и приемам выполнения работ на высоте работников: (в ред. Приказа Минтруда РФ от 17.06.2015 N 383н)\nа) д", "label": "yes", "obsolete": false}, {"doc": "Приказ Минтруда РФ от 28.03.2014 N 155Н Об утверждении Правил по охране", "clause": "11", "bm25": 2, "vec": 4, "text": "11. Работникам, допускаемым к работам без применения средств подмащивания, выполняемые на высоте 5 м и более, а также выполняемым на расстоянии менее 2 м от неогражденных перепадов по высоте более 5 м на площадках при отсутствии з", "label": "yes", "obsolete": false}, {"doc": "Приказ Минтруда РФ от 28.03.2014 N 155Н Об утверждении Правил по охране", "clause": "2", "bm25": 3, "vec": 5, "text": "2. Работники 1 группы по безопасности работ на высоте (работники, допускаемые к работам в составе бригады или под непосредственным контролем работника, назначенного приказом работодателя) дополнительно должны быть ознакомлены с:\nм", "label": "yes", "obsolete": false}, {"doc": "Приказ Минтруда РФ от 28.03.2014 N 155Н Об утверждении Правил по охране", "clause": "1", "bm25": 13, "vec": 1, "text": "1. Работники, впервые допускаемые к работам на высоте, должны быть ознакомлены с:\nа) инструкциями по охране труда;\nб) общими сведениями о технологическом процессе и оборудовании на данном рабочем месте, производственном участке, в", "label": "yes", "obsolete": false}, {"doc": "Приказ Минтруда РФ от 28.03.2014 N 155Н Об утверждении Правил по охране", "clause": "10", "bm25": 9, "vec": 6, "text": "10. Обучение безопасным методам и приемам выполнения работ на высоте проводится в соответствии с требованиями, предусмотренными приложением N 1 к Правилам.\nРаботникам, выполняющим работы на высоте с применением средств подмащивани", "label": "partial", "obsolete": false}, {"doc": "Приказ Минтруда РФ от 28.03.2014 N 155Н Об утверждении Правил по охране", "clause": "96", "bm25": 4, "vec": 16, "text": "96. Работники, допускаемые к работам на высоте, должны проводить осмотр выданных им СИЗ до и после каждого использования.", "label": "partial", "obsolete": false}]}, {"id": "q3", "question": "Как хранить и применять взрывчатые материалы промышленного назначения?", "verdict": "Найдено: правила хранения и применения взрывчатых материалов в ФНП по взрывным работам.", "candidates": [{"doc": "Об утверждении Федеральных норм и правил в области промышленной безопасности \"Правила безо", "clause": "134", "bm25": 10, "vec": 1, "text": "134. Взрывчатые материалы, доставленные к местам работ, должны находиться в сумках, кассетах, заводской упаковке или иной таре.  \nПри производстве взрывных работ в подземных горных выработках сменный запас взрывчатых материалов до", "label": "yes", "obsolete": false}, {"doc": "Об утверждении Федеральных норм и правил в области промышленной безопасности \"Правила безо", "clause": "137", "bm25": 6, "vec": 10, "text": "137. Взрывчатые материалы разрешается хранить до заряжания на местах работ в размере, необходимом для производства взрывных работ вне запретной зоны и сменной потребности в пределах запретной зоны, за исключением массовых взрывов,", "label": "yes", "obsolete": false}, {"doc": "Об утверждении Федеральных норм и правил в области промышленной безопасности \"Правила безо", "clause": "442", "bm25": 4, "vec": 23, "text": "442. При ремонте мест хранения взрывчатых материалов они должны освобождаться от взрывчатых веществ, средств инициирования, прострелочных и взрывных аппаратов, которые необходимо временно размещать в других хранилищах (на площадка", "label": "partial", "obsolete": false}, {"doc": "Об утверждении Федеральных норм и правил в области промышленной безопасности \"Правила безо", "clause": "424", "bm25": 25, "vec": 4, "text": "424. Взрывчатые материалы должны храниться в предназначенных для этой цели помещениях и местах, отвечающих установленным требованиям. Организация хранения взрывчатых материалов должна исключать их утрату, а условия хранения - порч", "label": "yes", "obsolete": false}, {"doc": "Об утверждении Федеральных норм и правил в области промышленной безопасности \"Правила безо", "clause": "571", "bm25": 5, "vec": 27, "text": "571. Настоящие Правила устанавливают требования к устройству и эксплуатации стационарных пунктов производства гранулированных и водосодержащих взрывчатых веществ промышленного назначения, эмульсий для производства указанных взрывч", "label": "no", "obsolete": false}, {"doc": "Об утверждении Федеральных норм и правил в области промышленной безопасности \"Правила безо", "clause": "434", "bm25": 34, "vec": 8, "text": "434. Взрывчатые материалы на складах должны размещаться на стеллажах или настилах (поддонах) в заводской упаковке или иной таре. Не допускается размещение распакованной тары с взрывчатыми материалами в незакрытом виде.", "label": "yes", "obsolete": false}]}, {"id": "q4", "question": "Какие требования к пожарной безопасности при работе на нефтяных объектах?", "verdict": "Не засчитано: релевантные пункты есть только в устаревших документах. Проверка редакции срабатывает.", "candidates": [{"doc": "Федеральные нормы и правила в области промышленной безопасности «Правила безопасности в не", "clause": "2", "bm25": 16, "vec": 1, "text": "2. Настоящие Правила устанавливают требования промышленной безопасности к организациям и работникам, осуществляющим деятельность в области промышленной безопасности на следующих опасных производственных объектах нефтегазодобывающи", "label": "no", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "1", "bm25": 9, "vec": 10, "text": "1. Настоящие Федеральные нормы и правила в области промышленной безопасности \"Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых\" (далее - Правила) устанавливают требования, направленные на обе", "label": "no", "obsolete": false}, {"doc": "(устарел)Правила пожарной безопасности в нефтяной промышленности, утв. Миннефтепромом СССР", "clause": "1.4", "bm25": 11, "vec": 9, "text": "1.4. На предприятиях нефтяной промышленности, расположенных на территории Гослесфонда, кроме настоящих Правил, должны выполняться требования Правил пожарной безопасности в лесах СССР.", "label": "yes", "obsolete": true}, {"doc": "Правила о противопожарном режиме", "clause": "73", "bm25": 2, "vec": 27, "text": "73. Руководитель организации на объектах военного назначения, объектах\nпроизводства, переработки, хранения радиоактивных и взрывчатых веществ и материалов,\nпиротехнических изделий, объектах уничтожения и хранения химического оружи", "label": "partial", "obsolete": false}, {"doc": "(устарел)Правила пожарной безопасности в нефтяной промышленности, утв. Миннефтепромом СССР", "clause": "1.1", "bm25": 31, "vec": 2, "text": "1.1. Настоящие Правила обязательны для всех предприятий \nМинистерства нефтяной промышленности. Объекты Главтранснефти \nи газоперерабатывающие предприятия, помимо настоящих Правил, \nдолжны руководствоваться соответственно Правилами", "label": "yes", "obsolete": true}, {"doc": "(устарел)Правила пожарной безопасности в нефтяной промышленности, утв. Миннефтепромом СССР", "clause": "1.11", "bm25": 22, "vec": 8, "text": "1.11. Руководители структурных подразделений, ответственные \nза пожарную безопасность отдельных объектов, обязаны:\nзнать технологический процесс производства и выполнять правила пожарной безопасности;\nследить за тем, чтобы обслужи", "label": "yes", "obsolete": true}]}, {"id": "q5", "question": "Какие требования к подъёмным сооружениям и их осмотру?", "verdict": "Ответа в корпусе нет: актуальных норм по подъёмным сооружениям нет, есть только устаревший документ, которого нет в первых 6 результатах.", "candidates": [{"doc": "Об утверждении Федеральных норм и правил в области промышленной безопасности \"Правила безо", "clause": "829", "bm25": 1, "vec": null, "text": "829. Подводка воздушных проводов к зданиям и сооружениям, защищаемым от прямых ударов молнии, запрещается.", "label": "no", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "789", "bm25": null, "vec": 1, "text": "789. Подъемные сосуды, подвесные и прицепные устройства, парашюты, направляющие башмаки, посадочные, загрузочные и разгрузочные устройства, направляющие и отклоняющие шкивы, их футеровка и подшипники, тормозная система и другие эл", "label": "no", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "767", "bm25": 2, "vec": null, "text": "767. Подвесные полки и люльки с насосами и оборудованием после каждого их перемещения должны крепиться к постоянной или временной крепи ствола. Насосные агрегаты и пусковая аппаратура должны быть закреплены к этим полкам и люлькам", "label": "no", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "458", "bm25": null, "vec": 2, "text": "458. Ответственность за исправное состояние и безопасную эксплуатацию лифтовых установок на рудниках должна возлагаться приказом по организации (структурному подразделению) на инженерно-технического работника - руководителя или сп", "label": "no", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "791", "bm25": 3, "vec": null, "text": "791. После замены элементов тормозной системы необходимо проводить ее испытание. Результаты испытаний должны оформляться актом.  \nВ стволах, где расположено несколько подъемных установок, должна быть предусмотрена блокировка, искл", "label": "no", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "48", "bm25": null, "vec": 3, "text": "48. Конструкции зданий и сооружений объектов ведения горных работ и переработки твердых полезных ископаемых должны осматриваться не реже одного раза в год комиссией, назначаемой техническим руководителем объекта в соответствии с г", "label": "no", "obsolete": false}]}, {"id": "q6", "question": "Какие меры безопасности при ведении горных работ в угольных шахтах?", "verdict": "Найдено: пункты о газовом и пылевом режимах; сверить полный текст перед использованием.", "candidates": [{"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "165", "bm25": 3, "vec": 7, "text": "165. Специальные мероприятия по ведению горных работ в условиях \"газового режима\" должны содержать:  \nпорядок отнесения отдельных рабочих зон или шахты в целом к числу опасных по газу;  \nмеры безопасности при ведении проходческих ", "label": "yes", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "1", "bm25": 7, "vec": 5, "text": "1. Настоящие Федеральные нормы и правила в области промышленной безопасности \"Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых\" (далее - Правила) устанавливают требования, направленные на обе", "label": "no", "obsolete": false}, {"doc": "Федеральные нормы и правила в области промышленной безопасности «Правила безопасности в уг", "clause": "1", "bm25": 14, "vec": 3, "text": "1. Настоящие Федеральные нормы и правила в области промышленной безопасности «Правила безопасности в угольных шахтах» (далее - Правила безопасности) разработаны в соответствии с требованиями Федерального закона от 21 июля 1997 г. ", "label": "no", "obsolete": false}, {"doc": "Федеральные нормы и правила в области промышленной безопасности «Правила безопасности в уг", "clause": "169", "bm25": 1, "vec": 27, "text": "169. На шахтах, в горных выработках которых выделяется сернистый газ или сероводород, в документации по ведению горных работ предусматривают меры по обеспечению безопасности ведения горных работ при выделении в рудничную атмосферу", "label": "yes", "obsolete": false}, {"doc": "Федеральные нормы и правила в области промышленной безопасности «Правила безопасности в уг", "clause": "1", "bm25": 5, "vec": 20, "text": "1. Утвердить прилагаемые Федеральные нормы и правила в области промышленной безопасности «Правила безопасности в угольных шахтах».", "label": "no", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "164", "bm25": 17, "vec": 13, "text": "164. Для обеспечения безопасности ведения горных работ на шахтах в условиях \"газового режима\" и (или) \"пылевого режима\" научными организациями (институтами) должны разрабатываться и утверждаться руководителем организации специальн", "label": "yes", "obsolete": false}]}, {"id": "q7", "question": "Какой срок хранения журнала проверок котельной?", "verdict": "Ответа нет: в корпусе нет требования о сроке хранения журнала проверок котельной.", "candidates": [{"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "967", "bm25": 1, "vec": 3, "text": "967. На каждой единице горнотранспортного оборудования должен находиться \"Журнал приема и сдачи смен\", порядок ведения которого определяется организацией, эксплуатирующей объект открытых горных работ. Правильность ведения журнала ", "label": "no", "obsolete": false}, {"doc": "(устарел) Федеральные нормы и правила в области промышленной безопасности «Правила безопас", "clause": "214", "bm25": 11, "vec": 14, "text": "214. Результаты плановых проверок заносятся в вахтенный журнал крановщика (оператора) ПС.", "label": "no", "obsolete": true}, {"doc": "Федеральные нормы и правила в области промышленной безопасности «Правила безопасности в не", "clause": "1338", "bm25": 14, "vec": 13, "text": "1338. До ввода эксплуатационных скважин в консервацию необходимо:\nа) поднять из скважины оборудование (при консервации сроком более одного года по скважинам, оборудованным глубинным скважинным оборудованием, поднимается подземное ", "label": "no", "obsolete": false}, {"doc": "Федеральные нормы и правила в области промышленной безопасности «Правила безопасности в не", "clause": "1325", "bm25": 26, "vec": 6, "text": "1325. Периодичность проверок состояния законсервированных скважин устанавливается пользователем недр по согласованию с территориальным органом Ростехнадзора, но не реже одного раза в год (для скважин, законсервированных в процессе", "label": "no", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "1739", "bm25": 28, "vec": 22, "text": "1739. Каждый кабель, находящийся в эксплуатации, должен иметь надежно закрепленную бирку с номером на одном из разъединяемых концов. В журнал заносят данные о состоянии нового кабеля и результаты его последующих ремонтов и испытан", "label": "no", "obsolete": false}, {"doc": "Правила безопасности при ведении горных работ и переработке твердых полезных ископаемых", "clause": "1647", "bm25": 10, "vec": 50, "text": "1647. Результаты проверок устройств защиты отмечаются в оперативном журнале.", "label": "no", "obsolete": false}]}];
@@ -171,11 +196,17 @@ function scoreBM25(index, qTokens, k1 = 1.5, b = 0.75) {
 
 const TOPIC_LABEL = { yes: "да", partial: "частично", no: "нет" };
 const CHECKS = [
-  ["topic", "1. Документ по теме"],
-  ["edition", "2. Редакция действует"],
-  ["text", "3. Текст подтверждает"],
-  ["action", "4. Влечёт действие (отмечает инженер)"]
+  ["topic", "Тема"],
+  ["edition", "Редакция"],
+  ["text", "Текст"],
+  ["action", "Действие"]
 ];
+const CHECK_FULL = {
+  topic: "Документ по теме: пункт о том же предмете, что замечание.",
+  edition: "Редакция действует: документ был в силе на дату проверки.",
+  text: "Текст подтверждает: в пункте есть требование, а не только заголовок.",
+  action: "Влечёт действие: требование порождает действие. Отмечает инженер."
+};
 const STATE = {};
 const OPEN = new Set();
 let CUR = null;
@@ -197,8 +228,8 @@ function initState(q) {
 DATA.forEach(initState);
 
 function cycle(v) { return v === null ? true : v === true ? false : null; }
-function tri(v) { return v === true ? "да" : v === false ? "нет" : "не проверено"; }
-function cls(v) { return v === true ? "ok" : v === false ? "no" : "unk"; }
+function tri(v) { return v === true ? "да" : v === false ? "нет" : "?"; }
+function cls(v) { return v === true ? "ok" : v === false ? "no" : ""; }
 function passes(s) { return s.topic === true && s.edition === true && s.text === true && s.action === true; }
 function possible(s) { return s.topic !== false && s.edition !== false && s.text !== false && s.action !== false; }
 
@@ -225,44 +256,31 @@ function verdictFor(q) {
     return { kind: "pass", text: "Подходящий пункт: " + q.candidates[i].doc + ", п. " + q.candidates[i].clause + ". Все четыре проверки пройдены." };
   }
   if (sv.some(possible)) {
-    return { kind: "part", text: "Подходящий пункт пока не подтверждён. Отметьте шаги у кандидатов, где стоит «не проверено»." };
+    return { kind: "part", text: "Подходящий пункт пока не подтверждён. Отметьте шаги у кандидатов, где стоит «?»." };
   }
-  return { kind: "fail", text: "Подходящего пункта в найденных нет: ни один кандидат не проходит все четыре проверки." };
+  return { kind: "fail", text: "Подходящего пункта нет: ни один кандидат не проходит все четыре проверки." };
 }
 
 function candHTML(q, c, i) {
   const s = STATE[q.id][i];
   const key = q.id + ":" + i;
   const open = OPEN.has(key);
-  const topicTag = c.label ? TOPIC_LABEL[c.label] + " (метка автора)" : "не проставлена";
-  const obs = c.obsolete === true ? '<span class="tag t-no">редакция устарела</span>' : '';
+  const topic = c.label ? "тема: " + TOPIC_LABEL[c.label] + " (метка автора)" : "тема не проставлена";
+  const old = c.obsolete === true ? '<span class="pill old">редакция устарела</span>' : '';
   const body = c.text
-    ? '<div class="txt' + (open ? '' : ' clip') + '">' + esc(c.text) + '</div>' +
-      '<button class="link" data-act="more" data-key="' + key + '">' + (open ? 'свернуть' : 'показать полностью') + '</button>'
+    ? '<p class="clause' + (open ? '' : ' clip') + '">' + esc(c.text) + '</p>' +
+      '<button class="more" type="button" data-act="more" data-key="' + key + '">' + (open ? 'свернуть' : 'показать полностью') + '</button>'
     : '';
   const checks = CHECKS.map(([k, label]) =>
-    '<button class="chk ' + cls(s[k]) + '" data-act="chk" data-q="' + q.id + '" data-i="' + i + '" data-k="' + k + '">' +
-    '<span>' + label + '</span><b>' + tri(s[k]) + '</b></button>').join('');
-  const rank = c.bm25 !== undefined ? ' · BM25 ' + c.bm25 + (c.vec !== undefined ? ' · вектор ' + c.vec : '') : '';
-  return '<div class="cand">' +
-    '<div class="doc">#' + (i + 1) + ' · ' + esc(c.doc) + ', п. ' + esc(c.clause) + '</div>' +
-    '<div class="tags"><span class="tag">тема: ' + esc(topicTag) + '</span>' + obs + '</div>' +
+    '<button class="chk ' + cls(s[k]) + '" type="button" title="' + esc(CHECK_FULL[k]) + '" data-act="chk" data-q="' + q.id + '" data-i="' + i + '" data-k="' + k + '">' +
+    '<span class="k">' + label + '</span><span class="v">' + tri(s[k]) + '</span></button>').join('');
+  return '<article class="row">' +
+    '<div class="where">' + esc(c.doc) + ', п. ' + esc(c.clause) + '</div>' +
+    '<div class="meta"><span class="pill">' + esc(topic) + '</span>' + old +
+      (c.bm25 !== undefined ? '<span class="pill">BM25: ' + c.bm25 + '</span>' : '') + '</div>' +
     body +
-    '<div class="checks">' + checks + '</div>' +
-    (rank ? '<details class="eng"><summary>Для инженеров: ранги поиска</summary>' + esc(rank.slice(3)) + '</details>' : '') +
-    '</div>';
-}
-
-function legendHTML() {
-  return '<div class="legend"><b>Как читать проверки</b>' +
-    '<ol>' +
-    '<li>Документ по теме: пункт о том же предмете, что замечание.</li>' +
-    '<li>Редакция действует: документ был в силе на дату проверки.</li>' +
-    '<li>Текст подтверждает: в самом пункте есть требование, а не только заголовок.</li>' +
-    '<li>Влечёт действие: требование порождает конкретное действие, его оценивает инженер.</li>' +
-    '</ol>' +
-    '<div class="mark">Нажмите на шаг, чтобы переключить: «не проверено» → «да» → «нет». Пункт подходит, только если все четыре «да».</div>' +
-    '</div>';
+    '<div class="checks" role="group" aria-label="Проверки пункта">' + checks + '</div>' +
+    '</article>';
 }
 
 function render() {
@@ -273,21 +291,25 @@ function render() {
   const hidden = q.candidates.length - vis.length;
   const obsTier = vis.length > 0 && vis.every(i => q.candidates[i].obsolete === true);
   const tier = obsTier
-    ? '<div class="tier">Второй этап: актуальных пунктов нет, найдено в неактуальной редакции.</div>'
-    : '<div class="tier">Первый этап: актуальные редакции' + (hidden ? (vis.some(i => q.candidates[i].label === 'yes') ? '. Актуальный пункт найден; неактуальные кандидаты скрыты.' : '. Актуального пункта нет; неактуальные кандидаты скрыты.') : '.') + '</div>';
+    ? 'Второй этап. Актуальных пунктов нет, найдено в неактуальной редакции.'
+    : 'Первый этап: актуальные редакции' + (hidden ? (vis.some(i => q.candidates[i].label === 'yes') ? '. Актуальный пункт найден; неактуальные скрыты.' : '. Актуального пункта нет; неактуальные скрыты.') : '.');
   document.getElementById("result").innerHTML =
-    '<div class="qtitle">Замечание: ' + esc(q.question) + '</div>' +
-    '<div class="verdict ' + v.kind + '">' + esc(v.text) + '</div>' +
-    '<p class="vnote">Вывод считается по отметкам ниже. Метки «тема» у примеров предварительные, их проверяет инженер.</p>' +
-    legendHTML() + tier +
-    vis.map(i => candHTML(q, q.candidates[i], i)).join("");
+    '<p class="remark-label">Замечание</p>' +
+    '<blockquote class="remark" style="margin:0">' + esc(q.question) + '</blockquote>' +
+    '<div class="verdict ' + v.kind + '" role="status">' + esc(v.text) + '</div>' +
+    '<p class="verdict-note">Вывод считается по отметкам ниже. Нажмите на проверку, чтобы переключить: не проверено, да, нет.</p>' +
+    '<div class="tier">' + esc(tier) + '</div>' +
+    vis.map(i => candHTML(q, q.candidates[i], i)).join("") +
+    '<details class="how"><summary>Что значат четыре проверки</summary><ol>' +
+    ['topic','edition','text','action'].map(k => '<li>' + esc(CHECK_FULL[k]) + '</li>').join('') +
+    '</ol></details>';
 }
 
 function show(id) {
   CUR = id;
-  document.getElementById("qsel").value = id;
+  document.getElementById("qsel").value = id === "manual" ? "" : id;
   render();
-  if (window.innerWidth <= 800) document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (window.innerWidth <= 600) document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function ensureCorpus() {
@@ -302,7 +324,7 @@ async function ensureCorpus() {
     st.textContent = "Корпус загружен: " + CORPUS.length + " пунктов.";
     return true;
   } catch (e) {
-    st.textContent = "Не удалось загрузить корпус (" + e.message + "). Выберите пример слева.";
+    st.textContent = "Не удалось загрузить корпус (" + e.message + "). Выберите пример выше.";
     return false;
   }
 }
@@ -350,6 +372,14 @@ document.getElementById("result").addEventListener("click", e => {
   }
 });
 
+const ownBtn = document.getElementById("own-toggle");
+const ownBox = document.getElementById("own");
+ownBtn.addEventListener("click", () => {
+  const open = ownBox.hidden;
+  ownBox.hidden = !open;
+  ownBtn.setAttribute("aria-expanded", String(open));
+  if (open) document.getElementById("rem").focus();
+});
 document.getElementById("go").addEventListener("click", runManual);
 
 const sel = document.getElementById("qsel");
@@ -359,7 +389,6 @@ DATA.forEach(q => {
   o.textContent = q.question;
   sel.appendChild(o);
 });
-sel.value = "";
 sel.addEventListener("change", () => { if (sel.value) show(sel.value); });
 </script>
 </body>
